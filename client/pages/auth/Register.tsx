@@ -36,9 +36,6 @@ export default function Register() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-md">
-        <div className="mb-3">
-          <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
-        </div>
         <Card>
           <CardHeader>
             <CardTitle>Daftar Akun Warga</CardTitle>
@@ -70,6 +67,9 @@ export default function Register() {
               <Button type="submit">Daftar</Button>
             </form>
             <p className="text-xs text-muted-foreground mt-3">Catatan: pendaftaran berbasis NIK dan hanya sekali. Jika admin menghapus akun, Anda bisa daftar kembali.</p>
+            <div className="mt-4">
+              <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
+            </div>
           </CardContent>
         </Card>
       </div>
