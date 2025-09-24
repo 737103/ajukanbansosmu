@@ -3,7 +3,11 @@ export type Role = "admin" | "warga";
 export type WargaStatus = "pending" | "approved";
 
 export interface WargaUser {
-  nik: string;
+  nik: string; // 16-digit
+  kk: string; // 16-digit
+  rt: string; // starts with 00, length 3-4
+  rw: string; // starts with 00, length 3-4
+  wa: string; // whatsapp number
   nama: string;
   alamat: string;
   password: string;
@@ -82,13 +86,34 @@ export function logout() {
 
 export function registerWarga(input: {
   nik: string;
+  kk: string;
+  rt: string;
+  rw: string;
+  wa: string;
   nama: string;
   alamat: string;
   password: string;
 }): { ok: true } | { ok: false; error: string } {
   const nik = input.nik.trim();
-  if (!/^\d{8,20}$/.test(nik)) {
-    return { ok: false, error: "NIK harus berupa angka 8-20 digit" };
+  const kk = input.kk.trim();
+  const rt = input.rt.trim();
+  const rw = input.rw.trim();
+  const wa = input.wa.trim();
+
+  if (!/^\d{16}$/.test(nik)) {
+    return { ok: false, error: "NIK harus 16 digit angka" };
+  }
+  if (!/^\d{16}$/.test(kk)) {
+    return { ok: false, error: "No. KK harus 16 digit angka" };
+  }
+  if (!/^00\d{1,2}$/.test(rt)) {
+    return { ok: false, error: "RT harus diawali 00 dan berjumlah 3-4 digit" };
+  }
+  if (!/^00\d{1,2}$/.test(rw)) {
+    return { ok: false, error: "RW harus diawali 00 dan berjumlah 3-4 digit" };
+  }
+  if (!/^(\+62|62|0)\d{9,12}$/.test(wa)) {
+    return { ok: false, error: "No. WA tidak valid" };
   }
   const users = readWarga();
   const exists = users.find((u) => u.nik === nik);
@@ -97,6 +122,10 @@ export function registerWarga(input: {
   }
   const user: WargaUser = {
     nik,
+    kk,
+    rt,
+    rw,
+    wa,
     nama: input.nama.trim(),
     alamat: input.alamat.trim(),
     password: input.password,
