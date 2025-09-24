@@ -1,0 +1,51 @@
+import AppLayout from "@/components/layout/AppLayout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { loginWarga } from "@/lib/auth";
+import { FormEvent, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+export default function WargaLogin() {
+  const nav = useNavigate();
+  const [nik, setNik] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const res = loginWarga(nik, password);
+    if (res.ok) {
+      nav("/warga");
+    } else {
+      setError(res.error);
+    }
+  }
+
+  return (
+    <AppLayout>
+      <div className="mx-auto max-w-md">
+        <Card>
+          <CardHeader>
+            <CardTitle>Login Warga (NIK)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={onSubmit} className="grid gap-3">
+              <div>
+                <label className="text-sm">NIK</label>
+                <Input value={nik} onChange={(e) => setNik(e.target.value)} placeholder="contoh: 7371XXXXXXXXXX" inputMode="numeric" />
+              </div>
+              <div>
+                <label className="text-sm">Password</label>
+                <Input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="••••••" />
+              </div>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              <Button type="submit">Masuk</Button>
+            </form>
+            <p className="text-sm mt-3">Belum punya akun? <Link to="/auth/register" className="text-primary underline">Daftar Akun</Link></p>
+          </CardContent>
+        </Card>
+      </div>
+    </AppLayout>
+  );
+}
