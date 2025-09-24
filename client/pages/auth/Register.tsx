@@ -9,6 +9,10 @@ import { useNavigate, Link } from "react-router-dom";
 export default function Register() {
   const nav = useNavigate();
   const [nik, setNik] = useState("");
+  const [kk, setKk] = useState("");
+  const [rt, setRt] = useState("");
+  const [rw, setRw] = useState("");
+  const [wa, setWa] = useState("");
   const [nama, setNama] = useState("");
   const [alamat, setAlamat] = useState("");
   const [password, setPassword] = useState("");
@@ -23,10 +27,10 @@ export default function Register() {
       setError("Konfirmasi password tidak sama");
       return;
     }
-    const res = registerWarga({ nik, nama, alamat, password });
+    const res = registerWarga({ nik, kk, rt, rw, wa, nama, alamat, password });
     if (res.ok) {
       setSuccess("Pendaftaran berhasil. Tunggu verifikasi admin sebelum login.");
-      setNik(""); setNama(""); setAlamat(""); setPassword(""); setKonfirmasi("");
+      setNik(""); setKk(""); setRt(""); setRw(""); setWa(""); setNama(""); setAlamat(""); setPassword(""); setKonfirmasi("");
       setTimeout(() => nav("/auth/warga-login"), 800);
     } else {
       setError(res.error);
@@ -44,7 +48,25 @@ export default function Register() {
             <form onSubmit={onSubmit} className="grid gap-3">
               <div>
                 <label className="text-sm">NIK</label>
-                <Input value={nik} onChange={(e) => setNik(e.target.value)} placeholder="masukkan NIK" inputMode="numeric" />
+                <Input value={nik} onChange={(e) => setNik(e.target.value)} placeholder="16 digit" inputMode="numeric" maxLength={16} />
+              </div>
+              <div>
+                <label className="text-sm">No. KK</label>
+                <Input value={kk} onChange={(e) => setKk(e.target.value)} placeholder="16 digit" inputMode="numeric" maxLength={16} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-sm">RT</label>
+                  <Input value={rt} onChange={(e) => setRt(e.target.value)} placeholder="contoh: 003" inputMode="numeric" maxLength={4} />
+                </div>
+                <div>
+                  <label className="text-sm">RW</label>
+                  <Input value={rw} onChange={(e) => setRw(e.target.value)} placeholder="contoh: 001" inputMode="numeric" maxLength={4} />
+                </div>
+              </div>
+              <div>
+                <label className="text-sm">No. WA</label>
+                <Input value={wa} onChange={(e) => setWa(e.target.value)} placeholder="contoh: 08xxxxxxxxxx atau 62xxxxxxxxx" inputMode="tel" />
               </div>
               <div>
                 <label className="text-sm">Nama Lengkap</label>
