@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { registerWarga } from "@/lib/auth";
 import { FormEvent, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 export default function Register() {
   const nav = useNavigate();
@@ -36,6 +36,9 @@ export default function Register() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-md">
+        <div className="mb-3">
+          <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
+        </div>
         <Card>
           <CardHeader>
             <CardTitle>Daftar Akun Warga</CardTitle>
