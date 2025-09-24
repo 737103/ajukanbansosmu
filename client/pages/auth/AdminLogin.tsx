@@ -25,9 +25,6 @@ export default function AdminLogin() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-md">
-        <div className="mb-3">
-          <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
-        </div>
         <Card>
           <CardHeader>
             <CardTitle>Login Admin Kelurahan</CardTitle>
@@ -46,6 +43,9 @@ export default function AdminLogin() {
               <Button type="submit">Masuk</Button>
             </form>
             <p className="text-xs text-muted-foreground mt-3">Default: admin / barsel123</p>
+            <div className="mt-4">
+              <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
+            </div>
           </CardContent>
         </Card>
       </div>
