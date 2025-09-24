@@ -44,7 +44,7 @@ function writeWarga(users: WargaUser[]) {
 function readAdmin(): AdminUser {
   const raw = localStorage.getItem(LS_KEYS.admin);
   if (raw) return JSON.parse(raw) as AdminUser;
-  const defaultAdmin: AdminUser = { username: "admin", password: "admin123" };
+  const defaultAdmin: AdminUser = { username: "admin", password: "barsel123" };
   localStorage.setItem(LS_KEYS.admin, JSON.stringify(defaultAdmin));
   return defaultAdmin;
 }
@@ -54,7 +54,10 @@ function writeAdmin(admin: AdminUser) {
 }
 
 export function initStore() {
-  readAdmin();
+  const admin = readAdmin();
+  if (admin.username === "admin" && admin.password === "admin123") {
+    writeAdmin({ username: "admin", password: "barsel123" });
+  }
   if (!localStorage.getItem(LS_KEYS.warga)) {
     writeWarga([]);
   }
