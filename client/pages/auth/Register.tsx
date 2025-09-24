@@ -1,0 +1,75 @@
+import AppLayout from "@/components/layout/AppLayout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { registerWarga } from "@/lib/auth";
+import { FormEvent, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+export default function Register() {
+  const nav = useNavigate();
+  const [nik, setNik] = useState("");
+  const [nama, setNama] = useState("");
+  const [alamat, setAlamat] = useState("");
+  const [password, setPassword] = useState("");
+  const [konfirmasi, setKonfirmasi] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (password !== konfirmasi) {
+      setError("Konfirmasi password tidak sama");
+      return;
+    }
+    const res = registerWarga({ nik, nama, alamat, password });
+    if (res.ok) {
+      setSuccess("Pendaftaran berhasil. Tunggu verifikasi admin sebelum login.");
+      setNik(""); setNama(""); setAlamat(""); setPassword(""); setKonfirmasi("");
+      setTimeout(() => nav("/auth/warga-login"), 800);
+    } else {
+      setError(res.error);
+    }
+  }
+
+  return (
+    <AppLayout>
+      <div className="mx-auto max-w-md">
+        <Card>
+          <CardHeader>
+            <CardTitle>Daftar Akun Warga</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={onSubmit} className="grid gap-3">
+              <div>
+                <label className="text-sm">NIK</label>
+                <Input value={nik} onChange={(e) => setNik(e.target.value)} placeholder="masukkan NIK" inputMode="numeric" />
+              </div>
+              <div>
+                <label className="text-sm">Nama Lengkap</label>
+                <Input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama lengkap sesuai KTP" />
+              </div>
+              <div>
+                <label className="text-sm">Alamat</label>
+                <Input value={alamat} onChange={(e) => setAlamat(e.target.value)} placeholder="Alamat domisili" />
+              </div>
+              <div>
+                <label className="text-sm">Password</label>
+                <Input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="minimal 6 karakter" />
+              </div>
+              <div>
+                <label className="text-sm">Konfirmasi Password</label>
+                <Input value={konfirmasi} onChange={(e) => setKonfirmasi(e.target.value)} type="password" placeholder="ulangi password" />
+              </div>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              {success && <p className="text-sm text-green-600">{success}</p>}
+              <Button type="submit">Daftar</Button>
+            </form>
+            <p className="text-xs text-muted-foreground mt-3">Catatan: pendaftaran berbasis NIK dan hanya sekali. Jika admin menghapus akun, Anda bisa daftar kembali.</p>
+          </CardContent>
+        </Card>
+      </div>
+    </AppLayout>
+  );
+}
