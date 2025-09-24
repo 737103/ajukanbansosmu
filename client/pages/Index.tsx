@@ -1,62 +1,83 @@
 import { DemoResponse } from "@shared/api";
 import { useEffect, useState } from "react";
 
+import AppLayout from "@/components/layout/AppLayout";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { initStore } from "@/lib/auth";
+
 export default function Index() {
-  const [exampleFromServer, setExampleFromServer] = useState("");
-  // Fetch users on component mount
   useEffect(() => {
-    fetchDemo();
+    initStore();
   }, []);
 
-  // Example of how to fetch data from the server (if needed)
-  const fetchDemo = async () => {
-    try {
-      const response = await fetch("/api/demo");
-      const data = (await response.json()) as DemoResponse;
-      setExampleFromServer(data.message);
-    } catch (error) {
-      console.error("Error fetching hello:", error);
-    }
-  };
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
-      <div className="text-center">
-        {/* TODO: FUSION_GENERATION_APP_PLACEHOLDER replace everything here with the actual app! */}
-        <h1 className="text-2xl font-semibold text-slate-800 flex items-center justify-center gap-3">
-          <svg
-            className="animate-spin h-8 w-8 text-slate-400"
-            viewBox="0 0 50 50"
-          >
-            <circle
-              className="opacity-30"
-              cx="25"
-              cy="25"
-              r="20"
-              stroke="currentColor"
-              strokeWidth="5"
-              fill="none"
-            />
-            <circle
-              className="text-slate-600"
-              cx="25"
-              cy="25"
-              r="20"
-              stroke="currentColor"
-              strokeWidth="5"
-              fill="none"
-              strokeDasharray="100"
-              strokeDashoffset="75"
-            />
-          </svg>
-          Generating your app...
-        </h1>
-        <p className="mt-4 text-slate-600 max-w-md">
-          Watch the chat on the left for updates that might need your attention
-          to finish generating
-        </p>
-        <p className="mt-4 hidden max-w-md">{exampleFromServer}</p>
-      </div>
-    </div>
+    <AppLayout>
+      <section className="mx-auto max-w-5xl">
+        <div className="rounded-2xl border bg-card p-6 md:p-8 shadow-sm">
+          <div className="flex flex-col md:flex-row gap-6 md:gap-10 items-center">
+            <div className="md:w-1/2">
+              <h1 className="text-2xl md:text-3xl font-extrabold leading-tight">
+                Usul Bansos Kelurahan
+                <span className="block text-primary">Bara Baraya Selatan</span>
+              </h1>
+              <p className="mt-3 text-muted-foreground text-sm md:text-base">
+                Aplikasi pengusulan bantuan sosial yang mobile friendly untuk Warga dan Admin Kelurahan. Daftar akun dengan NIK, tunggu verifikasi admin, lalu ajukan bansos atau kelola sanggahan.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link to="/auth/register"><Button size="lg">Daftar Akun</Button></Link>
+                <Link to="/auth/warga-login"><Button variant="outline" size="lg">Login Warga</Button></Link>
+                <Link to="/auth/admin-login"><Button variant="ghost" size="lg">Login Admin</Button></Link>
+              </div>
+            </div>
+            <div className="md:w-1/2 w-full">
+              <div className="rounded-xl bg-gradient-to-br from-primary/15 to-amber-200/40 border p-5">
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="rounded-lg bg-white p-4 border">
+                    <p className="text-xs text-muted-foreground">Warga</p>
+                    <p className="font-semibold">Daftar & Login</p>
+                    <p className="mt-1 text-xs text-muted-foreground">NIK + password, menunggu verifikasi admin.</p>
+                  </div>
+                  <div className="rounded-lg bg-white p-4 border">
+                    <p className="text-xs text-muted-foreground">Admin</p>
+                    <p className="font-semibold">Verifikasi Akun</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Terima, Hapus, dan Reset password.</p>
+                  </div>
+                  <div className="rounded-lg bg-white p-4 border">
+                    <p className="text-xs text-muted-foreground">Dasbor Warga</p>
+                    <p className="font-semibold">Ajukan Bansos</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Sanggahan diri sendiri & warga lain.</p>
+                  </div>
+                  <div className="rounded-lg bg-white p-4 border">
+                    <p className="text-xs text-muted-foreground">Dasbor Admin</p>
+                    <p className="font-semibold">Statistik & Kelola</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Bansos, Sanggahan, Pengaturan Admin.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl mt-8">
+        <h2 className="text-lg font-semibold mb-3">Alur Singkat</h2>
+        <ol className="grid gap-3 md:grid-cols-3">
+          <li className="rounded-lg border bg-card p-4">
+            <p className="text-sm font-medium">1. Warga daftar akun</p>
+            <p className="text-xs text-muted-foreground">Gunakan NIK unik dan password. Satu NIK hanya bisa daftar sekali.</p>
+          </li>
+          <li className="rounded-lg border bg-card p-4">
+            <p className="text-sm font-medium">2. Admin verifikasi</p>
+            <p className="text-xs text-muted-foreground">Admin menerima/menolak, atau reset password bila diperlukan.</p>
+          </li>
+          <li className="rounded-lg border bg-card p-4">
+            <p className="text-sm font-medium">3. Akses fitur</p>
+            <p className="text-xs text-muted-foreground">Warga login setelah diterima. Admin kelola bansos & sanggahan.</p>
+          </li>
+        </ol>
+      </section>
+    </AppLayout>
   );
 }
