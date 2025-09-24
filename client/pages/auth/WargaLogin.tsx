@@ -25,9 +25,6 @@ export default function WargaLogin() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-md">
-        <div className="mb-3">
-          <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
-        </div>
         <Card>
           <CardHeader>
             <CardTitle>Login Warga (NIK)</CardTitle>
@@ -46,6 +43,9 @@ export default function WargaLogin() {
               <Button type="submit">Masuk</Button>
             </form>
             <p className="text-sm mt-3">Belum punya akun? <Link to="/auth/register" className="text-primary underline">Daftar Akun</Link></p>
+            <div className="mt-4">
+              <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
+            </div>
           </CardContent>
         </Card>
       </div>
