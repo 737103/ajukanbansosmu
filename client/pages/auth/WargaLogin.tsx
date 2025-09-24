@@ -44,7 +44,7 @@ export default function WargaLogin() {
             </form>
             <p className="text-sm mt-3">Belum punya akun? <Link to="/auth/register" className="text-primary underline">Daftar Akun</Link></p>
             <div className="mt-4 flex justify-center">
-              <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
+              <Link to="/"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Beranda</Button></Link>
             </div>
           </CardContent>
         </Card>
