@@ -43,7 +43,7 @@ export default function AdminLogin() {
               <Button type="submit">Masuk</Button>
             </form>
             <p className="text-xs text-muted-foreground mt-3">Default: admin / barsel123</p>
-            <div className="mt-4">
+            <div className="mt-4 flex justify-center">
               <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
             </div>
           </CardContent>
