@@ -68,7 +68,7 @@ export default function Register() {
             </form>
             <p className="text-xs text-muted-foreground mt-3">Catatan: pendaftaran berbasis NIK dan hanya sekali. Jika admin menghapus akun, Anda bisa daftar kembali.</p>
             <div className="mt-4 flex justify-center">
-              <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
+              <Link to="/"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Beranda</Button></Link>
             </div>
           </CardContent>
         </Card>
