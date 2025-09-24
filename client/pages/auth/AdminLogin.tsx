@@ -42,7 +42,7 @@ export default function AdminLogin() {
               {error && <p className="text-sm text-destructive">{error}</p>}
               <Button type="submit">Masuk</Button>
             </form>
-            <p className="text-xs text-muted-foreground mt-3">Default: admin / admin123</p>
+            <p className="text-xs text-muted-foreground mt-3">Default: admin / barsel123</p>
           </CardContent>
         </Card>
       </div>
