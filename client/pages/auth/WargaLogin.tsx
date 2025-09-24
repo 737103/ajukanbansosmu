@@ -25,6 +25,9 @@ export default function WargaLogin() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-md">
+        <div className="mb-3">
+          <Link to="/"><Button variant="ghost" size="sm">← Kembali ke Beranda</Button></Link>
+        </div>
         <Card>
           <CardHeader>
             <CardTitle>Login Warga (NIK)</CardTitle>
