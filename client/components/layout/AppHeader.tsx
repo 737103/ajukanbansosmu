@@ -44,7 +44,7 @@ export default function AppHeader() {
         </nav>
       </div>
       {/* Bottom nav for mobile */}
-      <div className="sm:hidden fixed bottom-3 left-0 right-0 z-40">
+      <div className="hidden">
         <div className="mx-auto w-[92%] rounded-2xl border bg-card p-2 shadow-lg grid grid-cols-3 gap-2">
           <Link to="/auth/warga-login" className={cn("text-center text-xs py-2 rounded-md", isActive("/auth/warga-login") && "bg-primary text-primary-foreground")}>Warga</Link>
           <Link to="/auth/admin-login" className={cn("text-center text-xs py-2 rounded-md", isActive("/auth/admin-login") && "bg-primary text-primary-foreground")}>Admin</Link>
