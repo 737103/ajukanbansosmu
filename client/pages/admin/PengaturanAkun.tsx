@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { updateAdminCredentials } from "@/lib/auth";
 import { FormEvent, useState } from "react";
 
+import { Link } from "react-router-dom";
+
 export default function PengaturanAkun() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -21,6 +23,9 @@ export default function PengaturanAkun() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-md">
+        <div className="mb-4">
+          <Link to="/admin"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Dasbor</Button></Link>
+        </div>
         <Card>
           <CardHeader><CardTitle>Pengaturan Akun Admin</CardTitle></CardHeader>
           <CardContent>
