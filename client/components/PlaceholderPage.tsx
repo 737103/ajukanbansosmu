@@ -1,5 +1,3 @@
-import { Link } from "react-router-dom";
-
 export default function PlaceholderPage({ title, desc }: { title: string; desc?: string }) {
   return (
     <div className="mx-auto max-w-xl text-center">
@@ -9,9 +7,6 @@ export default function PlaceholderPage({ title, desc }: { title: string; desc?:
         <p className="text-sm text-muted-foreground">
           Halaman ini masih kosong. Minta saya untuk mengisi konten dan fungsionalitas lengkapnya.
         </p>
-      </div>
-      <div className="mt-6 text-sm">
-        <Link to="/" className="text-primary underline">Kembali ke beranda</Link>
       </div>
     </div>
   );
