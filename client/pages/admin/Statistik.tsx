@@ -4,7 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { listAllWarga } from "@/lib/auth";
 import { useMemo } from "react";
-import { ResponsiveContainer, BarChart, XAxis, YAxis, Tooltip, Bar } from "recharts";
+import {
+  ResponsiveContainer,
+  BarChart,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Bar,
+} from "recharts";
 
 function useWargaStats() {
   const warga = listAllWarga();
@@ -16,7 +23,14 @@ function useWargaStats() {
       const d = new Date();
       d.setDate(d.getDate() - (6 - i));
       const key = d.toISOString().slice(0, 10);
-      return { key, label: d.toLocaleDateString(undefined, { day: "2-digit", month: "2-digit" }), count: 0 };
+      return {
+        key,
+        label: d.toLocaleDateString(undefined, {
+          day: "2-digit",
+          month: "2-digit",
+        }),
+        count: 0,
+      };
     });
     const map = new Map(days.map((d) => [d.key, d]));
     for (const u of warga) {
@@ -33,26 +47,47 @@ export default function Statistik() {
   return (
     <AppLayout>
       <div className="mb-4">
-        <Link to="/admin"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Dasbor</Button></Link>
+        <Link to="/admin">
+          <Button
+            size="sm"
+            className="bg-amber-500 text-white hover:bg-amber-500/90"
+          >
+            ← Kembali ke Dasbor
+          </Button>
+        </Link>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
-          <CardHeader><CardTitle>Total Akun Warga</CardTitle></CardHeader>
-          <CardContent><p className="text-3xl font-bold">{total}</p></CardContent>
+          <CardHeader>
+            <CardTitle>Total Akun Warga</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{total}</p>
+          </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Menunggu Verifikasi</CardTitle></CardHeader>
-          <CardContent><p className="text-3xl font-bold">{pending}</p></CardContent>
+          <CardHeader>
+            <CardTitle>Menunggu Verifikasi</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{pending}</p>
+          </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Disetujui</CardTitle></CardHeader>
-          <CardContent><p className="text-3xl font-bold">{approved}</p></CardContent>
+          <CardHeader>
+            <CardTitle>Disetujui</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{approved}</p>
+          </CardContent>
         </Card>
       </div>
 
       <Card className="mt-6">
-        <CardHeader><CardTitle>Pendaftaran 7 Hari Terakhir</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Pendaftaran 7 Hari Terakhir</CardTitle>
+        </CardHeader>
         <CardContent>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
@@ -60,7 +95,11 @@ export default function Statistik() {
                 <XAxis dataKey="label" tickLine={false} axisLine={false} />
                 <YAxis allowDecimals={false} width={30} />
                 <Tooltip cursor={{ fill: "rgba(16,185,129,0.08)" }} />
-                <Bar dataKey="count" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} />
+                <Bar
+                  dataKey="count"
+                  fill="hsl(var(--primary))"
+                  radius={[6, 6, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -43,7 +43,17 @@ function write<T>(key: string, items: T[]) {
 }
 
 // Bansos
-export function createBansos(input: { kategori: string; deskripsi: string; nama: string; nik: string; ktpDataUrl: string; kkDataUrl: string; rumahDepanDataUrl: string; rumahDalamDataUrl: string; location: { lat: number; lng: number } }): BansosApplication {
+export function createBansos(input: {
+  kategori: string;
+  deskripsi: string;
+  nama: string;
+  nik: string;
+  ktpDataUrl: string;
+  kkDataUrl: string;
+  rumahDepanDataUrl: string;
+  rumahDalamDataUrl: string;
+  location: { lat: number; lng: number };
+}): BansosApplication {
   const items = read<BansosApplication>(LS.bansos);
   const app: BansosApplication = {
     id: uid(),
@@ -75,7 +85,11 @@ export function deleteBansos(id: string, nik: string) {
 }
 
 // Sanggahan
-export function createSanggahan(input: { pengajuNik: string; targetNik: string; alasan: string }): SanggahanItem {
+export function createSanggahan(input: {
+  pengajuNik: string;
+  targetNik: string;
+  alasan: string;
+}): SanggahanItem {
   const items = read<SanggahanItem>(LS.sanggahan);
   const s: SanggahanItem = {
     id: uid(),
@@ -95,5 +109,8 @@ export function listSanggahanByPengaju(nik: string): SanggahanItem[] {
 
 export function deleteSanggahan(id: string, nik: string) {
   const items = read<SanggahanItem>(LS.sanggahan);
-  write(LS.sanggahan, items.filter((s) => !(s.id === id && s.pengajuNik === nik)));
+  write(
+    LS.sanggahan,
+    items.filter((s) => !(s.id === id && s.pengajuNik === nik)),
+  );
 }

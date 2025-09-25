@@ -7,9 +7,19 @@ export default function KelolaBansos() {
   return (
     <AppLayout>
       <div className="mb-4">
-        <Link to="/admin"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Dasbor</Button></Link>
+        <Link to="/admin">
+          <Button
+            size="sm"
+            className="bg-amber-500 text-white hover:bg-amber-500/90"
+          >
+            ← Kembali ke Dasbor
+          </Button>
+        </Link>
       </div>
-      <PlaceholderPage title="Kelola Bansos" desc="Tambah, ubah, dan kelola data bansos." />
+      <PlaceholderPage
+        title="Kelola Bansos"
+        desc="Tambah, ubah, dan kelola data bansos."
+      />
     </AppLayout>
   );
 }

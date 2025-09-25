@@ -7,9 +7,19 @@ export default function KelolaSanggahan() {
   return (
     <AppLayout>
       <div className="mb-4">
-        <Link to="/admin"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Dasbor</Button></Link>
+        <Link to="/admin">
+          <Button
+            size="sm"
+            className="bg-amber-500 text-white hover:bg-amber-500/90"
+          >
+            ← Kembali ke Dasbor
+          </Button>
+        </Link>
       </div>
-      <PlaceholderPage title="Kelola Sanggahan" desc="Kelola sanggahan dari warga." />
+      <PlaceholderPage
+        title="Kelola Sanggahan"
+        desc="Kelola sanggahan dari warga."
+      />
     </AppLayout>
   );
 }

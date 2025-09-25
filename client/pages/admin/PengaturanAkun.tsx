@@ -14,29 +14,51 @@ export default function PengaturanAkun() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    updateAdminCredentials({ username: username || undefined, password: password || undefined });
+    updateAdminCredentials({
+      username: username || undefined,
+      password: password || undefined,
+    });
     setSaved("Perubahan tersimpan");
     setTimeout(() => setSaved(null), 2000);
-    setUsername(""); setPassword("");
+    setUsername("");
+    setPassword("");
   }
 
   return (
     <AppLayout>
       <div className="mx-auto max-w-md">
         <div className="mb-4">
-          <Link to="/admin"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Dasbor</Button></Link>
+          <Link to="/admin">
+            <Button
+              size="sm"
+              className="bg-amber-500 text-white hover:bg-amber-500/90"
+            >
+              ← Kembali ke Dasbor
+            </Button>
+          </Link>
         </div>
         <Card>
-          <CardHeader><CardTitle>Pengaturan Akun Admin</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>Pengaturan Akun Admin</CardTitle>
+          </CardHeader>
           <CardContent>
             <form onSubmit={onSubmit} className="grid gap-3">
               <div>
                 <label className="text-sm">Username Baru</label>
-                <Input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="opsional" />
+                <Input
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="opsional"
+                />
               </div>
               <div>
                 <label className="text-sm">Password Baru</label>
-                <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="opsional" />
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="opsional"
+                />
               </div>
               {saved && <p className="text-sm text-green-600">{saved}</p>}
               <Button type="submit">Simpan</Button>

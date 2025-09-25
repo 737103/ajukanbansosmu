@@ -29,8 +29,18 @@ export default function Register() {
     }
     const res = registerWarga({ nik, kk, rt, rw, wa, nama, alamat, password });
     if (res.ok) {
-      setSuccess("Pendaftaran berhasil. Tunggu verifikasi admin sebelum login.");
-      setNik(""); setKk(""); setRt(""); setRw(""); setWa(""); setNama(""); setAlamat(""); setPassword(""); setKonfirmasi("");
+      setSuccess(
+        "Pendaftaran berhasil. Tunggu verifikasi admin sebelum login.",
+      );
+      setNik("");
+      setKk("");
+      setRt("");
+      setRw("");
+      setWa("");
+      setNama("");
+      setAlamat("");
+      setPassword("");
+      setKonfirmasi("");
       setTimeout(() => nav("/auth/warga-login"), 800);
     } else {
       setError(res.error);
@@ -48,49 +58,115 @@ export default function Register() {
             <form onSubmit={onSubmit} className="grid gap-3">
               <div>
                 <label className="text-sm">NIK</label>
-                <Input required value={nik} onChange={(e) => setNik(e.target.value)} placeholder="16 digit" inputMode="numeric" maxLength={16} />
+                <Input
+                  required
+                  value={nik}
+                  onChange={(e) => setNik(e.target.value)}
+                  placeholder="16 digit"
+                  inputMode="numeric"
+                  maxLength={16}
+                />
               </div>
               <div>
                 <label className="text-sm">No. KK</label>
-                <Input required value={kk} onChange={(e) => setKk(e.target.value)} placeholder="16 digit" inputMode="numeric" maxLength={16} />
+                <Input
+                  required
+                  value={kk}
+                  onChange={(e) => setKk(e.target.value)}
+                  placeholder="16 digit"
+                  inputMode="numeric"
+                  maxLength={16}
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-sm">RT</label>
-                  <Input required value={rt} onChange={(e) => setRt(e.target.value)} placeholder="contoh: 003" inputMode="numeric" maxLength={4} />
+                  <Input
+                    required
+                    value={rt}
+                    onChange={(e) => setRt(e.target.value)}
+                    placeholder="contoh: 003"
+                    inputMode="numeric"
+                    maxLength={4}
+                  />
                 </div>
                 <div>
                   <label className="text-sm">RW</label>
-                  <Input required value={rw} onChange={(e) => setRw(e.target.value)} placeholder="contoh: 001" inputMode="numeric" maxLength={4} />
+                  <Input
+                    required
+                    value={rw}
+                    onChange={(e) => setRw(e.target.value)}
+                    placeholder="contoh: 001"
+                    inputMode="numeric"
+                    maxLength={4}
+                  />
                 </div>
               </div>
               <div>
                 <label className="text-sm">No. WA</label>
-                <Input required value={wa} onChange={(e) => setWa(e.target.value)} placeholder="contoh: 08xxxxxxxxxx atau 62xxxxxxxxx" inputMode="tel" />
+                <Input
+                  required
+                  value={wa}
+                  onChange={(e) => setWa(e.target.value)}
+                  placeholder="contoh: 08xxxxxxxxxx atau 62xxxxxxxxx"
+                  inputMode="tel"
+                />
               </div>
               <div>
                 <label className="text-sm">Nama Lengkap</label>
-                <Input required value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama lengkap sesuai KTP" />
+                <Input
+                  required
+                  value={nama}
+                  onChange={(e) => setNama(e.target.value)}
+                  placeholder="Nama lengkap sesuai KTP"
+                />
               </div>
               <div>
                 <label className="text-sm">Alamat</label>
-                <Input required value={alamat} onChange={(e) => setAlamat(e.target.value)} placeholder="Alamat domisili" />
+                <Input
+                  required
+                  value={alamat}
+                  onChange={(e) => setAlamat(e.target.value)}
+                  placeholder="Alamat domisili"
+                />
               </div>
               <div>
                 <label className="text-sm">Password</label>
-                <Input required value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="minimal 6 karakter" />
+                <Input
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  type="password"
+                  placeholder="minimal 6 karakter"
+                />
               </div>
               <div>
                 <label className="text-sm">Konfirmasi Password</label>
-                <Input required value={konfirmasi} onChange={(e) => setKonfirmasi(e.target.value)} type="password" placeholder="ulangi password" />
+                <Input
+                  required
+                  value={konfirmasi}
+                  onChange={(e) => setKonfirmasi(e.target.value)}
+                  type="password"
+                  placeholder="ulangi password"
+                />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
               {success && <p className="text-sm text-green-600">{success}</p>}
               <Button type="submit">Daftar</Button>
             </form>
-            <p className="text-xs text-muted-foreground mt-3">Catatan: pendaftaran berbasis NIK dan hanya sekali. Jika admin menghapus akun, Anda bisa daftar kembali.</p>
+            <p className="text-xs text-muted-foreground mt-3">
+              Catatan: pendaftaran berbasis NIK dan hanya sekali. Jika admin
+              menghapus akun, Anda bisa daftar kembali.
+            </p>
             <div className="mt-4 flex justify-center">
-              <Link to="/"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Beranda</Button></Link>
+              <Link to="/">
+                <Button
+                  size="sm"
+                  className="bg-amber-500 text-white hover:bg-amber-500/90"
+                >
+                  ← Kembali ke Beranda
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>
