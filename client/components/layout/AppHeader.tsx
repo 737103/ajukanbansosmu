@@ -42,6 +42,11 @@ export default function AppHeader() {
             <Button onClick={handleLogout} variant="outline" size="sm">Keluar</Button>
           )}
         </nav>
+        {session && (
+          <div className="sm:hidden">
+            <Button onClick={handleLogout} size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">Keluar</Button>
+          </div>
+        )}
       </div>
       {/* Bottom nav for mobile */}
       <div className="hidden">
