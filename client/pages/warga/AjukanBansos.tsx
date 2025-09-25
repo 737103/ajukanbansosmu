@@ -6,16 +6,45 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getSession } from "@/lib/auth";
 import { createBansos, deleteBansos, listBansosByNik } from "@/lib/data";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+
+function readAsDataURL(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result));
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
 
 export default function AjukanBansos() {
   const nav = useNavigate();
   const session = getSession();
   const [kategori, setKategori] = useState<string>("");
   const [deskripsi, setDeskripsi] = useState("");
+  const [ktp, setKtp] = useState<string>("");
+  const [kk, setKk] = useState<string>("");
+  const [rumahDepan, setRumahDepan] = useState<string>("");
+  const [rumahDalam, setRumahDalam] = useState<string>("");
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        },
+        () => setErr("Gagal mendapatkan lokasi. Aktifkan GPS dan izinkan lokasi."),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    } else {
+      setErr("Perangkat tidak mendukung geolokasi.");
+    }
+  }, []);
+
   const myNik = session?.role === "warga" ? session.id : null;
   const myName = useMemo(() => {
-    // attempt to read name from local warga store
     try {
       const raw = localStorage.getItem("ubs_warga_users");
       if (!raw) return "";
@@ -38,11 +67,23 @@ export default function AjukanBansos() {
     );
   }
 
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>, set: (v: string) => void) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const validType = ["image/jpeg", "image/jpg"].includes(f.type);
+    const maxSize = 500 * 1024;
+    if (!validType) { setErr("Hanya menerima JPG/JPEG"); return; }
+    if (f.size > maxSize) { setErr("Ukuran file maksimal 500KB"); return; }
+    setErr(null);
+    const dataUrl = await readAsDataURL(f);
+    set(dataUrl);
+  }
+
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!kategori || !deskripsi.trim()) return;
-    createBansos({ kategori, deskripsi, nik: myNik!, nama: myName || "Warga" });
-    setKategori(""); setDeskripsi("");
+    if (!kategori || !deskripsi.trim() || !coords || !ktp || !kk || !rumahDepan || !rumahDalam) { setErr("Lengkapi semua field wajib."); return; }
+    createBansos({ kategori, deskripsi, nik: myNik!, nama: myName || "Warga", ktpDataUrl: ktp, kkDataUrl: kk, rumahDepanDataUrl: rumahDepan, rumahDalamDataUrl: rumahDalam, location: coords });
+    setKategori(""); setDeskripsi(""); setKtp(""); setKk(""); setRumahDepan(""); setRumahDalam("");
     setRefreshKey((k) => k + 1);
   }
 
@@ -62,6 +103,7 @@ export default function AjukanBansos() {
           <CardHeader><CardTitle>Ajukan Bansos</CardTitle></CardHeader>
           <CardContent>
             <form onSubmit={onSubmit} className="grid gap-3">
+              {err && <p className="text-sm text-destructive">{err}</p>}
               <div>
                 <label className="text-sm">Kategori</label>
                 <Select value={kategori} onValueChange={setKategori}>
@@ -77,6 +119,36 @@ export default function AjukanBansos() {
               <div>
                 <label className="text-sm">Deskripsi / Alasan</label>
                 <textarea value={deskripsi} onChange={(e) => setDeskripsi(e.target.value)} className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" rows={4} placeholder="Jelaskan kondisi dan kebutuhan." />
+              </div>
+              <div>
+                <label className="text-sm">Upload Foto KTP (JPG/JPEG, maks 500KB)</label>
+                <Input type="file" accept="image/jpeg,image/jpg" onChange={(e) => handleFile(e, setKtp)} />
+                {ktp && <p className="text-xs text-muted-foreground mt-1">File terunggah.</p>}
+              </div>
+              <div>
+                <label className="text-sm">Upload Foto Kartu Keluarga (JPG/JPEG, maks 500KB)</label>
+                <Input type="file" accept="image/jpeg,image/jpg" onChange={(e) => handleFile(e, setKk)} />
+                {kk && <p className="text-xs text-muted-foreground mt-1">File terunggah.</p>}
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-sm">Titik Lokasi Rumah (Lat)</label>
+                  <Input value={coords ? coords.lat.toFixed(6) : ""} readOnly placeholder="menunggu GPS..." />
+                </div>
+                <div>
+                  <label className="text-sm">Titik Lokasi Rumah (Lng)</label>
+                  <Input value={coords ? coords.lng.toFixed(6) : ""} readOnly placeholder="menunggu GPS..." />
+                </div>
+              </div>
+              <div>
+                <label className="text-sm">Upload Foto Rumah Tampak Depan (JPG/JPEG, maks 500KB)</label>
+                <Input type="file" accept="image/jpeg,image/jpg" onChange={(e) => handleFile(e, setRumahDepan)} />
+                {rumahDepan && <p className="text-xs text-muted-foreground mt-1">File terunggah.</p>}
+              </div>
+              <div>
+                <label className="text-sm">Upload Foto Rumah Tampak Dalam (JPG/JPEG, maks 500KB)</label>
+                <Input type="file" accept="image/jpeg,image/jpg" onChange={(e) => handleFile(e, setRumahDalam)} />
+                {rumahDalam && <p className="text-xs text-muted-foreground mt-1">File terunggah.</p>}
               </div>
               <Button type="submit">Kirim Pengajuan</Button>
             </form>
@@ -96,6 +168,13 @@ export default function AjukanBansos() {
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">{new Date(a.createdAt).toLocaleString()}</p>
                   <p className="text-sm mt-2">{a.deskripsi}</p>
+                  <div className="grid grid-cols-2 gap-2 mt-2">
+                    <img src={a.ktpDataUrl} alt="KTP" className="w-full h-24 object-cover rounded border" />
+                    <img src={a.kkDataUrl} alt="KK" className="w-full h-24 object-cover rounded border" />
+                    <img src={a.rumahDepanDataUrl} alt="Depan" className="w-full h-24 object-cover rounded border" />
+                    <img src={a.rumahDalamDataUrl} alt="Dalam" className="w-full h-24 object-cover rounded border" />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">Lokasi: {a.location.lat.toFixed(6)}, {a.location.lng.toFixed(6)}</p>
                   <div className="mt-3 flex gap-2">
                     <Button size="sm" variant="destructive" onClick={() => handleDelete(a.id)}>Hapus</Button>
                   </div>
