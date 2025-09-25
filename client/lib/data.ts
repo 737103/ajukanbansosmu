@@ -8,6 +8,11 @@ export interface BansosApplication {
   nama: string;
   kategori: string;
   deskripsi: string;
+  ktpDataUrl: string;
+  kkDataUrl: string;
+  rumahDepanDataUrl: string;
+  rumahDalamDataUrl: string;
+  location: { lat: number; lng: number };
   createdAt: string;
   status: BansosStatus;
 }
@@ -38,7 +43,7 @@ function write<T>(key: string, items: T[]) {
 }
 
 // Bansos
-export function createBansos(input: { kategori: string; deskripsi: string; nama: string; nik: string }): BansosApplication {
+export function createBansos(input: { kategori: string; deskripsi: string; nama: string; nik: string; ktpDataUrl: string; kkDataUrl: string; rumahDepanDataUrl: string; rumahDalamDataUrl: string; location: { lat: number; lng: number } }): BansosApplication {
   const items = read<BansosApplication>(LS.bansos);
   const app: BansosApplication = {
     id: uid(),
@@ -46,6 +51,11 @@ export function createBansos(input: { kategori: string; deskripsi: string; nama:
     nama: input.nama,
     kategori: input.kategori,
     deskripsi: input.deskripsi.trim(),
+    ktpDataUrl: input.ktpDataUrl,
+    kkDataUrl: input.kkDataUrl,
+    rumahDepanDataUrl: input.rumahDepanDataUrl,
+    rumahDalamDataUrl: input.rumahDalamDataUrl,
+    location: input.location,
     createdAt: new Date().toISOString(),
     status: "diajukan",
   };
