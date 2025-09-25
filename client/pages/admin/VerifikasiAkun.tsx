@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { adminAcceptWarga, adminDeleteWarga, adminResetPassword, listAllWarga, listPendingWarga } from "@/lib/auth";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 export default function VerifikasiAkun() {
   const [pending, setPending] = useState(listPendingWarga());
@@ -37,6 +38,9 @@ export default function VerifikasiAkun() {
     <AppLayout>
       <div className="mx-auto max-w-5xl">
         <h1 className="text-2xl font-bold mb-4">Verifikasi Akun Warga</h1>
+        <div className="mb-4">
+          <Link to="/admin"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Dasbor</Button></Link>
+        </div>
         {tempMsg && <div className="mb-4 rounded-md border bg-amber-50 p-3 text-sm">{tempMsg}</div>}
         <div className="grid md:grid-cols-2 gap-6">
           <Card>
