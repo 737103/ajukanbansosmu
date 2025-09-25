@@ -48,41 +48,41 @@ export default function Register() {
             <form onSubmit={onSubmit} className="grid gap-3">
               <div>
                 <label className="text-sm">NIK</label>
-                <Input value={nik} onChange={(e) => setNik(e.target.value)} placeholder="16 digit" inputMode="numeric" maxLength={16} />
+                <Input required value={nik} onChange={(e) => setNik(e.target.value)} placeholder="16 digit" inputMode="numeric" maxLength={16} />
               </div>
               <div>
                 <label className="text-sm">No. KK</label>
-                <Input value={kk} onChange={(e) => setKk(e.target.value)} placeholder="16 digit" inputMode="numeric" maxLength={16} />
+                <Input required value={kk} onChange={(e) => setKk(e.target.value)} placeholder="16 digit" inputMode="numeric" maxLength={16} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-sm">RT</label>
-                  <Input value={rt} onChange={(e) => setRt(e.target.value)} placeholder="contoh: 003" inputMode="numeric" maxLength={4} />
+                  <Input required value={rt} onChange={(e) => setRt(e.target.value)} placeholder="contoh: 003" inputMode="numeric" maxLength={4} />
                 </div>
                 <div>
                   <label className="text-sm">RW</label>
-                  <Input value={rw} onChange={(e) => setRw(e.target.value)} placeholder="contoh: 001" inputMode="numeric" maxLength={4} />
+                  <Input required value={rw} onChange={(e) => setRw(e.target.value)} placeholder="contoh: 001" inputMode="numeric" maxLength={4} />
                 </div>
               </div>
               <div>
                 <label className="text-sm">No. WA</label>
-                <Input value={wa} onChange={(e) => setWa(e.target.value)} placeholder="contoh: 08xxxxxxxxxx atau 62xxxxxxxxx" inputMode="tel" />
+                <Input required value={wa} onChange={(e) => setWa(e.target.value)} placeholder="contoh: 08xxxxxxxxxx atau 62xxxxxxxxx" inputMode="tel" />
               </div>
               <div>
                 <label className="text-sm">Nama Lengkap</label>
-                <Input value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama lengkap sesuai KTP" />
+                <Input required value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Nama lengkap sesuai KTP" />
               </div>
               <div>
                 <label className="text-sm">Alamat</label>
-                <Input value={alamat} onChange={(e) => setAlamat(e.target.value)} placeholder="Alamat domisili" />
+                <Input required value={alamat} onChange={(e) => setAlamat(e.target.value)} placeholder="Alamat domisili" />
               </div>
               <div>
                 <label className="text-sm">Password</label>
-                <Input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="minimal 6 karakter" />
+                <Input required value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="minimal 6 karakter" />
               </div>
               <div>
                 <label className="text-sm">Konfirmasi Password</label>
-                <Input value={konfirmasi} onChange={(e) => setKonfirmasi(e.target.value)} type="password" placeholder="ulangi password" />
+                <Input required value={konfirmasi} onChange={(e) => setKonfirmasi(e.target.value)} type="password" placeholder="ulangi password" />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
               {success && <p className="text-sm text-green-600">{success}</p>}
