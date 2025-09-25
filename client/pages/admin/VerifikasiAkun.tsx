@@ -52,7 +52,8 @@ export default function VerifikasiAkun() {
                   <div key={u.nik} className="flex items-center justify-between rounded-lg border p-3">
                     <div>
                       <p className="font-medium">{u.nama}</p>
-                      <p className="text-xs text-muted-foreground">NIK: {u.nik} · {u.alamat}</p>
+                      <p className="text-xs text-muted-foreground">NIK: {u.nik} · KK: {u.kk} · RT/RW: {u.rt}/{u.rw} · WA: {u.wa}</p>
+                      <p className="text-xs text-muted-foreground">Alamat: {u.alamat}</p>
                     </div>
                     <div className="flex gap-2">
                       <Button onClick={() => handleAccept(u.nik)} size="sm">Terima</Button>
@@ -73,7 +74,8 @@ export default function VerifikasiAkun() {
                   <div key={u.nik} className="flex items-center justify-between rounded-lg border p-3">
                     <div>
                       <p className="font-medium">{u.nama} {u.status === 'pending' && <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">pending</span>}</p>
-                      <p className="text-xs text-muted-foreground">NIK: {u.nik} · {u.alamat}</p>
+                      <p className="text-xs text-muted-foreground">NIK: {u.nik} · KK: {u.kk} · RT/RW: {u.rt}/{u.rw} · WA: {u.wa}</p>
+                      <p className="text-xs text-muted-foreground">Alamat: {u.alamat}</p>
                     </div>
                     <div className="flex gap-2">
                       <Button onClick={() => handleReset(u.nik)} variant="outline" size="sm">Reset Password</Button>
