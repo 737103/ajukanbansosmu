@@ -12,6 +12,7 @@ export interface BansosApplication {
   kkDataUrl: string;
   rumahDepanDataUrl: string;
   rumahDalamDataUrl: string;
+  selfieDataUrl: string;
   location: { lat: number; lng: number };
   createdAt: string;
   status: BansosStatus;
@@ -52,6 +53,7 @@ export function createBansos(input: {
   kkDataUrl: string;
   rumahDepanDataUrl: string;
   rumahDalamDataUrl: string;
+  selfieDataUrl: string;
   location: { lat: number; lng: number };
 }): BansosApplication {
   const items = read<BansosApplication>(LS.bansos);
@@ -65,6 +67,7 @@ export function createBansos(input: {
     kkDataUrl: input.kkDataUrl,
     rumahDepanDataUrl: input.rumahDepanDataUrl,
     rumahDalamDataUrl: input.rumahDalamDataUrl,
+    selfieDataUrl: input.selfieDataUrl,
     location: input.location,
     createdAt: new Date().toISOString(),
     status: "diajukan",
