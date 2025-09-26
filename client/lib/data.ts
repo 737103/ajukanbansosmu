@@ -23,6 +23,7 @@ export interface SanggahanItem {
   pengajuNik: string;
   targetNik: string; // bisa diri sendiri atau warga lain
   alasan: string;
+  buktiDataUrl: string;
   createdAt: string;
 }
 
@@ -92,6 +93,7 @@ export function createSanggahan(input: {
   pengajuNik: string;
   targetNik: string;
   alasan: string;
+  buktiDataUrl: string;
 }): SanggahanItem {
   const items = read<SanggahanItem>(LS.sanggahan);
   const s: SanggahanItem = {
@@ -99,6 +101,7 @@ export function createSanggahan(input: {
     pengajuNik: input.pengajuNik,
     targetNik: input.targetNik,
     alasan: input.alasan.trim(),
+    buktiDataUrl: input.buktiDataUrl,
     createdAt: new Date().toISOString(),
   };
   items.push(s);
