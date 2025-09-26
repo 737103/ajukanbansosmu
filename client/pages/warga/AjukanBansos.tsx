@@ -313,7 +313,12 @@ export default function AjukanBansos() {
                 <div key={a.id} className="rounded-lg border p-3">
                   <div className="flex items-center justify-between">
                     <p className="font-medium">{a.kategori}</p>
-                    <span className="text-xs rounded-full px-2 py-0.5 bg-emerald-100 text-emerald-700">
+                    <span className={`text-xs rounded-full px-2 py-0.5 ${
+                      a.status === "diterima" ? "bg-green-100 text-green-700" :
+                      a.status === "ditolak" ? "bg-red-100 text-red-700" :
+                      a.status === "diproses" ? "bg-yellow-100 text-yellow-700" :
+                      "bg-gray-100 text-gray-700"
+                    }`}>
                       {a.status}
                     </span>
                   </div>

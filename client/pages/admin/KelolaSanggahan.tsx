@@ -57,7 +57,7 @@ export default function KelolaSanggahan() {
         // Kirim notifikasi ke target warga
         addNotification(
           sanggahanItem.targetNik,
-          `❌ Pengajuan bansos Anda telah ditolak berdasarkan sanggahan yang diterima. Alasan: ${sanggahanItem.alasan}`
+          `❌ Pengajuan bansos Anda telah ditolak berdasarkan sanggahan yang diterima.`
         );
       }
     }
