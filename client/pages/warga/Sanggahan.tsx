@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -135,6 +136,19 @@ export default function Sanggahan() {
     setRefreshKey((k) => k + 1);
   }
 
+  function getStatusBadge(status?: string) {
+    switch (status) {
+      case "diterima":
+        return <Badge variant="default" className="bg-green-600">✅ Diterima</Badge>;
+      case "ditolak":
+        return <Badge variant="destructive">❌ Ditolak</Badge>;
+      case "diproses":
+        return <Badge variant="secondary">⏳ Diproses</Badge>;
+      default:
+        return <Badge variant="outline">📝 Pending</Badge>;
+    }
+  }
+
   return (
     <AppLayout>
       <div className="mb-4">
@@ -249,16 +263,58 @@ export default function Sanggahan() {
                 </p>
               )}
               {items.map((s) => (
-                <div key={s.id} className="rounded-lg border p-3">
-                  <div className="flex items-center justify-between">
-                    <p className="font-medium">Target NIK: {s.targetNik}</p>
+                <div key={s.id} className={`rounded-lg border p-4 ${
+                  s.status === "diterima" ? "bg-green-50 border-green-200" :
+                  s.status === "ditolak" ? "bg-red-50 border-red-200" :
+                  s.status === "diproses" ? "bg-yellow-50 border-yellow-200" :
+                  "bg-gray-50 border-gray-200"
+                }`}>
+                  {/* Header dengan status */}
+                  <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <h3 className="font-medium text-gray-900">
+                          Target NIK: {s.targetNik}
+                        </h3>
+                        {getStatusBadge(s.status)}
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
+                        <p><span className="font-medium">Tanggal Sanggahan:</span> {new Date(s.createdAt).toLocaleString()}</p>
+                        {s.adminActionAt && (
+                          <p><span className="font-medium">Ditangani Admin:</span> {new Date(s.adminActionAt).toLocaleString()}</p>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {new Date(s.createdAt).toLocaleString()}
-                  </p>
-                  <p className="text-sm mt-2">{s.alasan}</p>
+
+                  {/* Alasan Sanggahan */}
+                  <div className="mb-3">
+                    <p className="text-sm text-gray-700">
+                      <span className="font-medium">Alasan Sanggahan:</span> {s.alasan}
+                    </p>
+                  </div>
+
+                  {/* Respons Admin */}
+                  {s.adminResponse && (
+                    <div className={`mb-3 p-3 rounded border ${
+                      s.status === "diterima" ? "bg-green-100 border-green-300" :
+                      s.status === "ditolak" ? "bg-red-100 border-red-300" :
+                      "bg-blue-100 border-blue-300"
+                    }`}>
+                      <p className={`text-sm ${
+                        s.status === "diterima" ? "text-green-800" :
+                        s.status === "ditolak" ? "text-red-800" :
+                        "text-blue-800"
+                      }`}>
+                        <span className="font-medium">Respons Admin:</span> {s.adminResponse}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Bukti Sanggahan */}
                   {s.buktiDataUrl && (
-                    <div className="mt-2">
+                    <div className="mb-3">
+                      <h4 className="text-sm font-medium text-gray-900 mb-2">Bukti Sanggahan</h4>
                       <Dialog>
                         <DialogTrigger asChild>
                           <div className="cursor-pointer group">
@@ -274,7 +330,7 @@ export default function Sanggahan() {
                         </DialogTrigger>
                         <DialogContent className="max-w-4xl">
                           <DialogHeader>
-                            <DialogTitle>Bukti Sanggahan</DialogTitle>
+                            <DialogTitle>Bukti Sanggahan - Target: {s.targetNik}</DialogTitle>
                           </DialogHeader>
                           <img
                             src={s.buktiDataUrl}
@@ -285,14 +341,37 @@ export default function Sanggahan() {
                       </Dialog>
                     </div>
                   )}
-                  <div className="mt-3 flex gap-2">
+
+                  {/* Tombol Aksi */}
+                  <div className="flex flex-wrap gap-2 pt-3 border-t border-gray-200">
                     <Button
                       size="sm"
                       variant="destructive"
                       onClick={() => handleDelete(s.id)}
+                      disabled={s.status === "diterima" || s.status === "diproses"}
                     >
-                      Hapus
+                      🗑️ Hapus
                     </Button>
+                    {s.status === "diterima" && (
+                      <span className="text-xs text-green-600 flex items-center">
+                        ✅ Sanggahan telah diterima admin
+                      </span>
+                    )}
+                    {s.status === "ditolak" && (
+                      <span className="text-xs text-red-600 flex items-center">
+                        ❌ Sanggahan ditolak admin
+                      </span>
+                    )}
+                    {s.status === "diproses" && (
+                      <span className="text-xs text-yellow-600 flex items-center">
+                        ⏳ Sanggahan sedang diproses admin
+                      </span>
+                    )}
+                    {!s.status && (
+                      <span className="text-xs text-gray-600 flex items-center">
+                        📝 Menunggu review admin
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}

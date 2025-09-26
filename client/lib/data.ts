@@ -25,6 +25,9 @@ export interface SanggahanItem {
   alasan: string;
   buktiDataUrl: string;
   createdAt: string;
+  status?: "pending" | "diterima" | "ditolak" | "diproses";
+  adminResponse?: string; // alasan admin jika ditolak
+  adminActionAt?: string; // waktu admin melakukan aksi
 }
 
 const LS = {
@@ -123,4 +126,45 @@ export function deleteSanggahan(id: string, nik: string) {
     LS.sanggahan,
     items.filter((s) => !(s.id === id && s.pengajuNik === nik)),
   );
+}
+
+export function listAllSanggahan(): SanggahanItem[] {
+  return read<SanggahanItem>(LS.sanggahan);
+}
+
+export function adminUpdateSanggahanStatus(
+  id: string, 
+  status: "diterima" | "ditolak" | "diproses", 
+  adminResponse?: string
+): SanggahanItem | null {
+  const items = read<SanggahanItem>(LS.sanggahan);
+  const idx = items.findIndex((s) => s.id === id);
+  if (idx < 0) return null;
+  
+  items[idx].status = status;
+  items[idx].adminResponse = adminResponse;
+  items[idx].adminActionAt = new Date().toISOString();
+  
+  write(LS.sanggahan, items);
+  return items[idx];
+}
+
+export function getBansosByNik(nik: string): BansosApplication[] {
+  return read<BansosApplication>(LS.bansos).filter((b) => b.nik === nik);
+}
+
+export function updateBansosStatus(nik: string, status: BansosStatus, reason?: string): BansosApplication[] {
+  const items = read<BansosApplication>(LS.bansos);
+  const updatedItems = items.map((b) => {
+    if (b.nik === nik) {
+      const updated = { ...b, status };
+      if (reason) {
+        (updated as any).rejectReason = reason;
+      }
+      return updated;
+    }
+    return b;
+  });
+  write(LS.bansos, updatedItems);
+  return updatedItems.filter((b) => b.nik === nik);
 }
