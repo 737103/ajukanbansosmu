@@ -23,7 +23,7 @@ export default function AppHeader() {
             <span className="text-primary font-black">UBS</span>
           </div>
           <div className="leading-tight">
-            <p className="text-sm font-bold">Usul Bansos</p>
+            <p className="text-sm font-bold">AjukanBansosmu</p>
             <p className="text-[11px] text-muted-foreground">
               Kel. Bara Baraya Selatan
             </p>

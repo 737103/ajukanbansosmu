@@ -16,7 +16,7 @@ export default function Index() {
           <div className="flex flex-col md:flex-row gap-6 md:gap-10 items-center">
             <div className="md:w-1/2">
               <h1 className="text-2xl md:text-3xl font-extrabold leading-tight">
-                Usul Bansos Kelurahan
+                AjukanBansosmu Kelurahan
                 <span className="block text-primary">Bara Baraya Selatan</span>
               </h1>
               <p className="mt-3 text-muted-foreground text-sm md:text-base">
@@ -43,7 +43,7 @@ export default function Index() {
                   </div>
                   <div className="rounded-lg bg-white p-4 border">
                     <p className="text-xs text-muted-foreground">Dasbor Warga</p>
-                    <p className="font-semibold">Ajukan Bansos</p>
+                    <p className="font-semibold">Usul Bansos</p>
                     <p className="mt-1 text-xs text-muted-foreground">Sanggahan diri sendiri & warga lain.</p>
                   </div>
                   <div className="rounded-lg bg-white p-4 border">

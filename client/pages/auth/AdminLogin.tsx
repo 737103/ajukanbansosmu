@@ -42,7 +42,6 @@ export default function AdminLogin() {
               {error && <p className="text-sm text-destructive">{error}</p>}
               <Button type="submit">Masuk</Button>
             </form>
-            <p className="text-xs text-muted-foreground mt-3">Default: admin / barsel123</p>
             <div className="mt-4 flex justify-center">
               <Link to="/"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Beranda</Button></Link>
             </div>
