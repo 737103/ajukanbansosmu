@@ -1,13 +1,70 @@
 import AppLayout from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { getSession } from "@/lib/auth";
-import { listNotificationsByNik } from "@/lib/notifications";
+import { listNotificationsByNik, markAllRead } from "@/lib/notifications";
+import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
 
 export default function WargaDashboard() {
   const session = getSession();
   const nik = session?.role === "warga" ? session.id : null;
-  const notifs = nik ? listNotificationsByNik(nik) : [];
+  const [notifs, setNotifs] = useState(nik ? listNotificationsByNik(nik) : []);
+  const { toast } = useToast();
+
+  // Refresh notifikasi setiap kali komponen dimount
+  useEffect(() => {
+    if (nik) {
+      setNotifs(listNotificationsByNik(nik));
+    }
+  }, [nik]);
+
+  // Refresh notifikasi setiap 5 detik untuk real-time updates
+  useEffect(() => {
+    if (!nik) return;
+
+    const interval = setInterval(() => {
+      const newNotifs = listNotificationsByNik(nik);
+      setNotifs(prevNotifs => {
+        // Cek apakah ada notifikasi baru
+        const newUnreadCount = newNotifs.filter(n => !n.read).length;
+        const prevUnreadCount = prevNotifs.filter(n => !n.read).length;
+        
+        if (newUnreadCount > prevUnreadCount) {
+          // Ada notifikasi baru, tampilkan toast
+          const latestNotif = newNotifs.find(n => !n.read);
+          if (latestNotif) {
+            toast({
+              title: "🔔 Notifikasi Baru",
+              description: latestNotif.message,
+              duration: 5000,
+            });
+          }
+        }
+        
+        return newNotifs;
+      });
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [nik, toast]);
+
+  const handleMarkAllRead = () => {
+    if (nik) {
+      markAllRead(nik);
+      setNotifs(listNotificationsByNik(nik));
+      toast({
+        title: "✅ Notifikasi",
+        description: "Semua notifikasi telah ditandai sebagai dibaca",
+        duration: 3000,
+      });
+    }
+  };
+
+  const unreadCount = notifs.filter(n => !n.read).length;
+
   return (
     <AppLayout>
       <div className="mx-auto max-w-4xl">
@@ -16,21 +73,68 @@ export default function WargaDashboard() {
         {nik && (
           <Card className="mb-4">
             <CardHeader>
-              <CardTitle>Notifikasi</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  Notifikasi
+                  {unreadCount > 0 && (
+                    <Badge variant="destructive" className="text-xs">
+                      {unreadCount} baru
+                    </Badge>
+                  )}
+                </CardTitle>
+                {unreadCount > 0 && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleMarkAllRead}
+                    className="text-xs"
+                  >
+                    Tandai Semua Dibaca
+                  </Button>
+                )}
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {notifs.length === 0 && (
-                  <p className="text-sm text-muted-foreground">
-                    Belum ada notifikasi.
-                  </p>
+                  <div className="text-center py-8">
+                    <div className="text-4xl mb-2">📭</div>
+                    <p className="text-sm text-muted-foreground">
+                      Belum ada notifikasi.
+                    </p>
+                  </div>
                 )}
                 {notifs.map((n) => (
-                  <div key={n.id} className="rounded border p-2 text-sm">
-                    <p>{n.message}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(n.createdAt).toLocaleString()}
-                    </p>
+                  <div 
+                    key={n.id} 
+                    className={`rounded-lg border p-4 transition-colors ${
+                      !n.read 
+                        ? 'bg-blue-50 border-blue-200 shadow-sm' 
+                        : 'bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          {!n.read && (
+                            <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          )}
+                          <p className={`text-sm font-medium ${
+                            !n.read ? 'text-blue-900' : 'text-gray-700'
+                          }`}>
+                            {n.message}
+                          </p>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(n.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                      {!n.read && (
+                        <Badge variant="secondary" className="text-xs">
+                          Baru
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

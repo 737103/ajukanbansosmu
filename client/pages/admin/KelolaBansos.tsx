@@ -2,6 +2,14 @@ import AppLayout from "@/components/layout/AppLayout";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 import { listAllBansos } from "@/lib/data";
 import {
   adminApproveBansos,
@@ -24,9 +32,10 @@ export default function KelolaBansos() {
     if (app) {
       addNotification(
         app.nik,
-        `Pengajuan bansos (${app.kategori}) Anda diterima.`,
+        `🎉 Selamat! Pengajuan bansos (${app.kategori}) Anda telah DITERIMA oleh admin. Silakan tunggu informasi lebih lanjut.`,
       );
       refresh();
+      alert(`✅ Pengajuan bansos dari ${app.nama} (${app.nik}) telah diterima. Notifikasi telah dikirim ke warga.`);
     }
   }
 
@@ -37,9 +46,10 @@ export default function KelolaBansos() {
     if (app) {
       addNotification(
         app.nik,
-        `Pengajuan bansos (${app.kategori}) Anda ditolak. Alasan: ${reason.trim()}`,
+        `❌ Maaf, pengajuan bansos (${app.kategori}) Anda telah DITOLAK. Alasan: ${reason.trim()}. Silakan ajukan kembali dengan melengkapi persyaratan yang kurang.`,
       );
       refresh();
+      alert(`❌ Pengajuan bansos dari ${app.nama} (${app.nik}) telah ditolak. Notifikasi telah dikirim ke warga.`);
     }
   }
 
@@ -74,96 +84,214 @@ export default function KelolaBansos() {
               </p>
             )}
             {apps.map((a) => (
-              <div key={a.id} className="rounded-lg border p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="font-medium">
-                      {a.nama} · {a.nik}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Kategori: {a.kategori} ·{" "}
-                      {new Date(a.createdAt).toLocaleString()}
-                    </p>
+              <div key={a.id} className="rounded-lg border p-4 bg-white shadow-sm">
+                {/* Header dengan data warga */}
+                <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        {a.nama}
+                      </h3>
+                      <Badge 
+                        variant={a.status === "diterima" ? "default" : 
+                                a.status === "ditolak" ? "destructive" : "secondary"}
+                        className="text-xs"
+                      >
+                        {a.status}
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
+                      <p><span className="font-medium">NIK:</span> {a.nik}</p>
+                      <p><span className="font-medium">Kategori:</span> {a.kategori}</p>
+                      <p><span className="font-medium">Tanggal Ajuan:</span> {new Date(a.createdAt).toLocaleString()}</p>
+                      <p><span className="font-medium">Lokasi:</span> {a.location.lat.toFixed(6)}, {a.location.lng.toFixed(6)}</p>
+                    </div>
                     {(a as any).rejectReason && a.status === "ditolak" && (
-                      <p className="text-xs text-red-600 mt-1">
-                        Alasan ditolak: {(a as any).rejectReason}
-                      </p>
+                      <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded">
+                        <p className="text-sm text-red-700">
+                          <span className="font-medium">Alasan ditolak:</span> {(a as any).rejectReason}
+                        </p>
+                      </div>
                     )}
                   </div>
-                  <span className="text-xs rounded-full px-2 py-0.5 bg-emerald-100 text-emerald-700">
-                    {a.status}
-                  </span>
                 </div>
-                <p className="text-sm mt-2">{a.deskripsi}</p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
-                  <div>
-                    <img
-                      src={a.ktpDataUrl}
-                      alt="KTP"
-                      className="w-full h-24 object-cover rounded border"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">KTP</p>
-                  </div>
-                  <div>
-                    <img
-                      src={a.kkDataUrl}
-                      alt="KK"
-                      className="w-full h-24 object-cover rounded border"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Kartu Keluarga
-                    </p>
-                  </div>
-                  {(a as any).selfieDataUrl && (
-                    <div>
-                      <img
-                        src={(a as any).selfieDataUrl}
-                        alt="Selfie KTP"
-                        className="w-full h-24 object-cover rounded border"
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Selfie dengan E-KTP
-                      </p>
-                    </div>
-                  )}
-                  <div>
-                    <img
-                      src={a.rumahDepanDataUrl}
-                      alt="Depan"
-                      className="w-full h-24 object-cover rounded border"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Rumah Tampak Depan
-                    </p>
-                  </div>
-                  <div>
-                    <img
-                      src={a.rumahDalamDataUrl}
-                      alt="Dalam"
-                      className="w-full h-24 object-cover rounded border"
-                    />
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Rumah Tampak Dalam
-                    </p>
+
+                {/* Deskripsi */}
+                <div className="mb-4">
+                  <p className="text-sm text-gray-700 bg-gray-50 p-3 rounded border">
+                    <span className="font-medium">Deskripsi:</span> {a.deskripsi}
+                  </p>
+                </div>
+
+                {/* Dokumen dengan modal */}
+                <div className="mb-4">
+                  <h4 className="text-sm font-medium text-gray-900 mb-3">Dokumen Pendukung</h4>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+                    {/* KTP */}
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <div className="cursor-pointer group">
+                          <img
+                            src={a.ktpDataUrl}
+                            alt="KTP"
+                            className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                          />
+                          <p className="text-xs text-muted-foreground mt-1 text-center">KTP</p>
+                        </div>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                          <DialogTitle>KTP - {a.nama}</DialogTitle>
+                        </DialogHeader>
+                        <img
+                          src={a.ktpDataUrl}
+                          alt="KTP"
+                          className="w-full h-auto rounded"
+                        />
+                      </DialogContent>
+                    </Dialog>
+
+                    {/* Kartu Keluarga */}
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <div className="cursor-pointer group">
+                          <img
+                            src={a.kkDataUrl}
+                            alt="KK"
+                            className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                          />
+                          <p className="text-xs text-muted-foreground mt-1 text-center">Kartu Keluarga</p>
+                        </div>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                          <DialogTitle>Kartu Keluarga - {a.nama}</DialogTitle>
+                        </DialogHeader>
+                        <img
+                          src={a.kkDataUrl}
+                          alt="KK"
+                          className="w-full h-auto rounded"
+                        />
+                      </DialogContent>
+                    </Dialog>
+
+                    {/* Selfie KTP */}
+                    {(a as any).selfieDataUrl && (
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <div className="cursor-pointer group">
+                            <img
+                              src={(a as any).selfieDataUrl}
+                              alt="Selfie KTP"
+                              className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            />
+                            <p className="text-xs text-muted-foreground mt-1 text-center">Selfie dengan E-KTP</p>
+                          </div>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-4xl">
+                          <DialogHeader>
+                            <DialogTitle>Selfie dengan E-KTP - {a.nama}</DialogTitle>
+                          </DialogHeader>
+                          <img
+                            src={(a as any).selfieDataUrl}
+                            alt="Selfie KTP"
+                            className="w-full h-auto rounded"
+                          />
+                        </DialogContent>
+                      </Dialog>
+                    )}
+
+                    {/* Rumah Tampak Depan */}
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <div className="cursor-pointer group">
+                          <img
+                            src={a.rumahDepanDataUrl}
+                            alt="Depan"
+                            className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                          />
+                          <p className="text-xs text-muted-foreground mt-1 text-center">Rumah Tampak Depan</p>
+                        </div>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                          <DialogTitle>Rumah Tampak Depan - {a.nama}</DialogTitle>
+                        </DialogHeader>
+                        <img
+                          src={a.rumahDepanDataUrl}
+                          alt="Depan"
+                          className="w-full h-auto rounded"
+                        />
+                      </DialogContent>
+                    </Dialog>
+
+                    {/* Rumah Tampak Dalam */}
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <div className="cursor-pointer group">
+                          <img
+                            src={a.rumahDalamDataUrl}
+                            alt="Dalam"
+                            className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                          />
+                          <p className="text-xs text-muted-foreground mt-1 text-center">Rumah Tampak Dalam</p>
+                        </div>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                          <DialogTitle>Rumah Tampak Dalam - {a.nama}</DialogTitle>
+                        </DialogHeader>
+                        <img
+                          src={a.rumahDalamDataUrl}
+                          alt="Dalam"
+                          className="w-full h-auto rounded"
+                        />
+                      </DialogContent>
+                    </Dialog>
                   </div>
                 </div>
-                <div className="mt-3 flex gap-2">
-                  <Button size="sm" onClick={() => onApprove(a.id)}>
-                    Terima
+
+                {/* Lokasi Rumah */}
+                <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
+                  <h4 className="text-sm font-medium text-blue-900 mb-2">📍 Lokasi Rumah</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                    <p><span className="font-medium">Latitude:</span> {a.location.lat.toFixed(6)}</p>
+                    <p><span className="font-medium">Longitude:</span> {a.location.lng.toFixed(6)}</p>
+                  </div>
+                  <div className="mt-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => window.open(`https://www.google.com/maps?q=${a.location.lat},${a.location.lng}`, '_blank')}
+                      className="text-xs"
+                    >
+                      🗺️ Lihat di Google Maps
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Tombol Aksi */}
+                <div className="flex flex-wrap gap-2 pt-3 border-t">
+                  <Button 
+                    size="sm" 
+                    onClick={() => onApprove(a.id)}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    ✅ Terima
                   </Button>
                   <Button
                     size="sm"
                     variant="destructive"
                     onClick={() => onReject(a.id)}
                   >
-                    Tolak
+                    ❌ Tolak
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => onDelete(a.id)}
                   >
-                    Hapus
+                    🗑️ Hapus
                   </Button>
                 </div>
               </div>

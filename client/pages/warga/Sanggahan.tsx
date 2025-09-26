@@ -69,34 +69,58 @@ export default function Sanggahan() {
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     const tgt = mode === "self" ? myNik! : targetNik.trim();
+    
+    // Validasi NIK untuk sanggahan warga lain
     if (mode === "other") {
       if (!/^\d{16}$/.test(tgt)) {
-        setErr("NIK harus 16 digit");
+        setErr("❌ NIK harus 16 digit angka");
         return;
       }
-      const approved = listAllWarga().some(
-        (u) => u.nik === tgt && u.status === "approved",
-      );
-      if (!approved) {
-        setErr("NIK belum terdaftar atau belum diverifikasi");
+      
+      const warga = listAllWarga().find(u => u.nik === tgt);
+      if (!warga) {
+        setErr("❌ NIK tidak ditemukan dalam sistem. Pastikan warga sudah terdaftar.");
+        return;
+      }
+      
+      if (warga.status !== "approved") {
+        setErr(`❌ Warga dengan NIK ${tgt} belum diverifikasi oleh admin. Status: ${warga.status}`);
         return;
       }
     }
-    if (!alasan.trim() || !bukti) {
-      setErr("Lengkapi semua field");
+    
+    // Validasi field wajib
+    if (!alasan.trim()) {
+      setErr("❌ Alasan sanggahan harus diisi");
       return;
     }
+    
+    if (!bukti) {
+      setErr("❌ Bukti sanggahan harus diunggah");
+      return;
+    }
+    
     setErr(null);
-    createSanggahan({
-      pengajuNik: myNik!,
-      targetNik: tgt,
-      alasan,
-      buktiDataUrl: bukti,
-    });
-    setTargetNik("");
-    setAlasan("");
-    setBukti("");
-    setRefreshKey((k) => k + 1);
+    
+    try {
+      createSanggahan({
+        pengajuNik: myNik!,
+        targetNik: tgt,
+        alasan,
+        buktiDataUrl: bukti,
+      });
+      
+      // Reset form
+      setTargetNik("");
+      setAlasan("");
+      setBukti("");
+      setRefreshKey((k) => k + 1);
+      
+      // Success feedback
+      alert("✅ Sanggahan berhasil dikirim!");
+    } catch (error) {
+      setErr("❌ Gagal mengirim sanggahan. Silakan coba lagi.");
+    }
   }
 
   function handleDelete(id: string) {
@@ -158,6 +182,9 @@ export default function Sanggahan() {
                     maxLength={16}
                     required
                   />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    ⚠️ Sanggahan hanya dapat dilakukan kepada warga yang sudah terdaftar dan diverifikasi oleh admin
+                  </p>
                 </div>
               )}
               <div>
@@ -172,19 +199,30 @@ export default function Sanggahan() {
                 />
               </div>
               <div>
-                <label className="text-sm">
-                  Upload Bukti (JPG/JPEG, maks 500KB)
+                <label className="text-sm font-medium">
+                  Upload Bukti <span className="text-red-500">*</span>
                 </label>
+                <p className="text-xs text-muted-foreground mb-2">
+                  Format: JPG/JPEG, Ukuran maksimal: 500KB
+                </p>
                 <Input
                   type="file"
                   accept="image/jpeg,image/jpg"
                   onChange={handleFile}
                   required
+                  className="cursor-pointer"
                 />
                 {bukti && (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Bukti terunggah.
-                  </p>
+                  <div className="mt-2">
+                    <p className="text-xs text-green-600 mb-2">
+                      ✅ Bukti berhasil diunggah
+                    </p>
+                    <img
+                      src={bukti}
+                      alt="Preview bukti"
+                      className="w-32 h-24 object-cover rounded border"
+                    />
+                  </div>
                 )}
               </div>
               <Button type="submit">Kirim Sanggahan</Button>
@@ -217,10 +255,11 @@ export default function Sanggahan() {
                       <img
                         src={s.buktiDataUrl}
                         alt="Bukti"
-                        className="w-full h-24 object-cover rounded border"
+                        className="w-full h-32 object-contain rounded border cursor-pointer hover:shadow-md transition-shadow"
+                        onClick={() => window.open(s.buktiDataUrl, '_blank')}
                       />
                       <p className="text-xs text-muted-foreground mt-1">
-                        Bukti
+                        📎 Bukti sanggahan (klik untuk melihat full size)
                       </p>
                     </div>
                   )}
