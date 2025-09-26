@@ -303,31 +303,26 @@ export default function AjukanBansos() {
                   </p>
                   <p className="text-sm mt-2">{a.deskripsi}</p>
                   <div className="grid grid-cols-2 gap-2 mt-2">
-                    <img
-                      src={a.ktpDataUrl}
-                      alt="KTP"
-                      className="w-full h-24 object-cover rounded border"
-                    />
-                    <img
-                      src={a.kkDataUrl}
-                      alt="KK"
-                      className="w-full h-24 object-cover rounded border"
-                    />
-                    <img
-                      src={a.selfieDataUrl}
-                      alt="Selfie KTP"
-                      className="w-full h-24 object-cover rounded border"
-                    />
-                    <img
-                      src={a.rumahDepanDataUrl}
-                      alt="Depan"
-                      className="w-full h-24 object-cover rounded border"
-                    />
-                    <img
-                      src={a.rumahDalamDataUrl}
-                      alt="Dalam"
-                      className="w-full h-24 object-cover rounded border"
-                    />
+                    <div>
+                      <img src={a.ktpDataUrl} alt="KTP" className="w-full h-24 object-cover rounded border" />
+                      <p className="text-xs text-muted-foreground mt-1">KTP</p>
+                    </div>
+                    <div>
+                      <img src={a.kkDataUrl} alt="KK" className="w-full h-24 object-cover rounded border" />
+                      <p className="text-xs text-muted-foreground mt-1">Kartu Keluarga</p>
+                    </div>
+                    <div>
+                      <img src={a.selfieDataUrl} alt="Selfie KTP" className="w-full h-24 object-cover rounded border" />
+                      <p className="text-xs text-muted-foreground mt-1">Selfie dengan E-KTP</p>
+                    </div>
+                    <div>
+                      <img src={a.rumahDepanDataUrl} alt="Depan" className="w-full h-24 object-cover rounded border" />
+                      <p className="text-xs text-muted-foreground mt-1">Rumah Tampak Depan</p>
+                    </div>
+                    <div>
+                      <img src={a.rumahDalamDataUrl} alt="Dalam" className="w-full h-24 object-cover rounded border" />
+                      <p className="text-xs text-muted-foreground mt-1">Rumah Tampak Dalam</p>
+                    </div>
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
                     Lokasi: {a.location.lat.toFixed(6)},{" "}
