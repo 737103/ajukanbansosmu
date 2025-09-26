@@ -19,6 +19,7 @@ import {
   adminDeleteSanggahan
 } from "@/lib/data";
 import { addNotification } from "@/lib/notifications";
+import { getWargaByNik } from "@/lib/auth";
 import { useMemo, useState } from "react";
 
 export default function KelolaSanggahan() {
@@ -158,7 +159,17 @@ export default function KelolaSanggahan() {
                       {getStatusBadge(s.status)}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
-                      <p><span className="font-medium">Target NIK:</span> {s.targetNik}</p>
+                      <p>
+                        <span className="font-medium">Target NIK:</span> {s.targetNik}
+                        {" "}
+                        <span className="text-gray-500">
+                          (
+                          {s.pengajuNik === s.targetNik
+                            ? "Diri Sendiri"
+                            : (getWargaByNik(s.targetNik)?.nama || "Nama tidak ditemukan")}
+                          )
+                        </span>
+                      </p>
                       <p><span className="font-medium">Tanggal:</span> {new Date(s.createdAt).toLocaleString()}</p>
                       {s.adminActionAt && (
                         <p><span className="font-medium">Ditangani:</span> {new Date(s.adminActionAt).toLocaleString()}</p>

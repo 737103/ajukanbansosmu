@@ -20,6 +20,7 @@ import {
 import { getSession } from "@/lib/auth";
 import { createBansos, deleteBansos, listBansosByNik } from "@/lib/data";
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 function readAsDataURL(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -33,6 +34,7 @@ function readAsDataURL(file: File): Promise<string> {
 export default function AjukanBansos() {
   const nav = useNavigate();
   const session = getSession();
+  const { toast } = useToast();
   const [kategori, setKategori] = useState<string>("");
   const [deskripsi, setDeskripsi] = useState("");
   const [ktp, setKtp] = useState<string>("");
@@ -138,6 +140,12 @@ export default function AjukanBansos() {
       rumahDalamDataUrl: rumahDalam,
       selfieDataUrl: selfie,
       location: coords,
+    });
+    // Tampilkan toast sukses
+    toast({
+      title: "✅ Ajuan anda berhasil terkirim",
+      description: "Silahkan tunggu validasi admin.",
+      duration: 5000,
     });
     setKategori("");
     setDeskripsi("");
