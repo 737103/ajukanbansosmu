@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { listAllBansos } from "@/lib/data";
 import {
   adminApproveBansos,
@@ -21,7 +22,19 @@ import { useMemo, useState } from "react";
 
 export default function KelolaBansos() {
   const [refreshKey, setRefreshKey] = useState(0);
-  const apps = useMemo(() => listAllBansos(), [refreshKey]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const allApps = useMemo(() => listAllBansos(), [refreshKey]);
+  
+  const apps = useMemo(() => {
+    if (!searchTerm.trim()) return allApps;
+    
+    const term = searchTerm.toLowerCase();
+    return allApps.filter(app => 
+      app.nama.toLowerCase().includes(term) ||
+      app.nik.toLowerCase().includes(term) ||
+      app.kategori.toLowerCase().includes(term)
+    );
+  }, [allApps, searchTerm]);
 
   function refresh() {
     setRefreshKey((k) => k + 1);
@@ -74,13 +87,28 @@ export default function KelolaBansos() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Semua Pengajuan Bansos</CardTitle>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <CardTitle>Semua Pengajuan Bansos</CardTitle>
+            <div className="w-full sm:w-80">
+              <Input
+                placeholder="Cari berdasarkan Nama, NIK, atau Jenis Bantuan..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full"
+              />
+            </div>
+          </div>
+          {searchTerm && (
+            <p className="text-sm text-muted-foreground mt-2">
+              Menampilkan {apps.length} dari {allApps.length} pengajuan
+            </p>
+          )}
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             {apps.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Belum ada pengajuan.
+                {searchTerm ? `Tidak ditemukan pengajuan yang sesuai dengan "${searchTerm}".` : "Belum ada pengajuan."}
               </p>
             )}
             {apps.map((a) => (
