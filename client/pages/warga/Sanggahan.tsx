@@ -3,13 +3,22 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { getSession } from "@/lib/auth";
+import { getSession, listAllWarga } from "@/lib/auth";
 import {
   createSanggahan,
   deleteSanggahan,
   listSanggahanByPengaju,
 } from "@/lib/data";
 import { FormEvent, useMemo, useState } from "react";
+
+function readAsDataURL(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result));
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
 
 export default function Sanggahan() {
   const session = getSession();
@@ -18,6 +27,8 @@ export default function Sanggahan() {
   const [targetNik, setTargetNik] = useState("");
   const [alasan, setAlasan] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [bukti, setBukti] = useState<string>("");
+  const [err, setErr] = useState<string | null>(null);
 
   const items = useMemo(
     () => (myNik ? listSanggahanByPengaju(myNik) : []),
@@ -37,14 +48,32 @@ export default function Sanggahan() {
     );
   }
 
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const validType = ["image/jpeg", "image/jpg"].includes(f.type);
+    const maxSize = 500 * 1024;
+    if (!validType) { setErr("Hanya menerima JPG/JPEG"); return; }
+    if (f.size > maxSize) { setErr("Ukuran file maksimal 500KB"); return; }
+    setErr(null);
+    const dataUrl = await readAsDataURL(f);
+    setBukti(dataUrl);
+  }
+
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     const tgt = mode === "self" ? myNik! : targetNik.trim();
-    if (mode === "other" && !/^\d{16}$/.test(tgt)) return;
-    if (!alasan.trim()) return;
-    createSanggahan({ pengajuNik: myNik!, targetNik: tgt, alasan });
+    if (mode === "other") {
+      if (!/^\d{16}$/.test(tgt)) { setErr("NIK harus 16 digit"); return; }
+      const approved = listAllWarga().some((u) => u.nik === tgt && u.status === "approved");
+      if (!approved) { setErr("NIK belum terdaftar atau belum diverifikasi"); return; }
+    }
+    if (!alasan.trim() || !bukti) { setErr("Lengkapi semua field"); return; }
+    setErr(null);
+    createSanggahan({ pengajuNik: myNik!, targetNik: tgt, alasan, buktiDataUrl: bukti });
     setTargetNik("");
     setAlasan("");
+    setBukti("");
     setRefreshKey((k) => k + 1);
   }
 
@@ -73,6 +102,7 @@ export default function Sanggahan() {
           </CardHeader>
           <CardContent>
             <form onSubmit={onSubmit} className="grid gap-3">
+              {err && <p className="text-sm text-destructive">{err}</p>}
               <div className="flex gap-3 text-sm">
                 <label className="inline-flex items-center gap-2">
                   <input
@@ -112,11 +142,16 @@ export default function Sanggahan() {
                 <label className="text-sm">Alasan</label>
                 <textarea
                   value={alasan}
-                  onChange={(e) => setAlasan(e.target.value)}
+                  onChange={(e) => setAlasan(e.target.value)} required
                   className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   rows={4}
                   placeholder="Jelaskan alasan sanggahan."
                 />
+              </div>
+              <div>
+                <label className="text-sm">Upload Bukti (JPG/JPEG, maks 500KB)</label>
+                <Input type="file" accept="image/jpeg,image/jpg" onChange={handleFile} required />
+                {bukti && <p className="text-xs text-muted-foreground mt-1">Bukti terunggah.</p>}
               </div>
               <Button type="submit">Kirim Sanggahan</Button>
             </form>
@@ -143,6 +178,12 @@ export default function Sanggahan() {
                     {new Date(s.createdAt).toLocaleString()}
                   </p>
                   <p className="text-sm mt-2">{s.alasan}</p>
+                  {s.buktiDataUrl && (
+                    <div className="mt-2">
+                      <img src={s.buktiDataUrl} alt="Bukti" className="w-full h-24 object-cover rounded border" />
+                      <p className="text-xs text-muted-foreground mt-1">Bukti</p>
+                    </div>
+                  )}
                   <div className="mt-3 flex gap-2">
                     <Button
                       size="sm"
