@@ -116,6 +116,19 @@ export default function AjukanBansos() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
+    // Blokir jika ada ajuan dengan status ditolak yang belum dihapus admin
+    if (apps.some((a) => a.status === "ditolak")) {
+      setErr(
+        "Ajuan Anda sebelumnya berstatus ditolak. Anda tidak dapat mengajukan lagi sebelum admin menghapus ajuan tersebut di menu Kelola Bansos."
+      );
+      toast({
+        title: "⛔ Tidak dapat mengajukan",
+        description:
+          "Ajuan sebelumnya ditolak. Tunggu admin menghapus ajuan di Kelola Bansos sebelum mengajukan kembali.",
+        duration: 6000,
+      });
+      return;
+    }
     if (
       !kategori ||
       !deskripsi.trim() ||
