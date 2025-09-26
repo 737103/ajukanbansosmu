@@ -78,6 +78,10 @@ export function createBansos(input: {
   return app;
 }
 
+export function listAllBansos(): BansosApplication[] {
+  return read<BansosApplication>(LS.bansos);
+}
+
 export function listBansosByNik(nik: string): BansosApplication[] {
   return read<BansosApplication>(LS.bansos).filter((i) => i.nik === nik);
 }
