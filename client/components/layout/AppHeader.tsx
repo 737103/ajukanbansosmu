@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getSession, logout } from "@/lib/auth";
+import BarselappsLogo from "@/components/ui/BarselappsLogo";
 
 export default function AppHeader() {
   const loc = useLocation();
@@ -17,11 +18,9 @@ export default function AppHeader() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto flex h-14 items-center justify-between px-4">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-md bg-primary/10 grid place-items-center">
-            <span className="text-primary font-black">UBS</span>
-          </div>
+      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+        <Link to="/" className="flex items-center gap-3">
+          <BarselappsLogo className="h-12 w-12" />
           <div className="leading-tight">
             <p className="text-sm font-bold">AjukanBansosmu</p>
             <p className="text-[11px] text-muted-foreground">
