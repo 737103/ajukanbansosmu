@@ -3,16 +3,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { getSession } from "@/lib/auth";
+import { getSession, getWargaByNik } from "@/lib/auth";
 import { listNotificationsByNik, markAllRead } from "@/lib/notifications";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 
 export default function WargaDashboard() {
   const session = getSession();
   const nik = session?.role === "warga" ? session.id : null;
   const [notifs, setNotifs] = useState(nik ? listNotificationsByNik(nik) : []);
   const { toast } = useToast();
+
+  // Get warga data
+  const wargaData = useMemo(() => {
+    if (!nik) return null;
+    return getWargaByNik(nik);
+  }, [nik]);
 
   // Refresh notifikasi setiap kali komponen dimount
   useEffect(() => {
@@ -68,7 +74,16 @@ export default function WargaDashboard() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-4xl">
-        <h1 className="text-2xl font-bold mb-4">Dasbor Warga</h1>
+        <div className="mb-4">
+          <h1 className="text-2xl font-bold">
+            {wargaData ? `Selamat datang, ${wargaData.nama}!` : "Dasbor Warga"}
+          </h1>
+          {wargaData && (
+            <p className="text-sm text-muted-foreground mt-1">
+              NIK: {wargaData.nik} • {wargaData.alamat}
+            </p>
+          )}
+        </div>
 
         {nik && (
           <Card className="mb-4">

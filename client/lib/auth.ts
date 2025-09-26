@@ -169,6 +169,11 @@ export function listApprovedWarga(): WargaUser[] {
   return readWarga().filter((u) => u.status === "approved");
 }
 
+export function getWargaByNik(nik: string): WargaUser | null {
+  const warga = readWarga();
+  return warga.find((u) => u.nik === nik) || null;
+}
+
 export function adminAcceptWarga(nik: string) {
   const users = readWarga();
   const idx = users.findIndex((u) => u.nik === nik);
