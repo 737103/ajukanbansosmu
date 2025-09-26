@@ -5,9 +5,11 @@ import { Input } from "@/components/ui/input";
 import { registerWarga } from "@/lib/auth";
 import { FormEvent, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Register() {
   const nav = useNavigate();
+  const { toast } = useToast();
   const [nik, setNik] = useState("");
   const [kk, setKk] = useState("");
   const [rt, setRt] = useState("");
@@ -18,7 +20,6 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [konfirmasi, setKonfirmasi] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -29,9 +30,14 @@ export default function Register() {
     }
     const res = registerWarga({ nik, kk, rt, rw, wa, nama, alamat, password });
     if (res.ok) {
-      setSuccess(
-        "Pendaftaran berhasil. Tunggu verifikasi admin sebelum login.",
-      );
+      // Tampilkan toast notification
+      toast({
+        title: "🎉 Akun anda berhasil didaftar",
+        description: "Tunggu verifikasi admin sebelum login.",
+        duration: 5000,
+      });
+      
+      // Reset form
       setNik("");
       setKk("");
       setRt("");
@@ -41,9 +47,11 @@ export default function Register() {
       setAlamat("");
       setPassword("");
       setKonfirmasi("");
-      setTimeout(() => nav("/auth/warga-login"), 800);
+      
+      // Redirect ke halaman login setelah 2 detik
+      setTimeout(() => nav("/auth/warga-login"), 2000);
     } else {
-      setError(res.error);
+      setError((res as { error: string }).error);
     }
   }
 
@@ -151,7 +159,6 @@ export default function Register() {
                 />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
-              {success && <p className="text-sm text-green-600">{success}</p>}
               <Button type="submit">Daftar</Button>
             </form>
             <p className="text-xs text-muted-foreground mt-3">

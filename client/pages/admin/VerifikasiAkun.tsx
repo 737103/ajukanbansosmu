@@ -1,6 +1,7 @@
 import AppLayout from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   adminAcceptWarga,
   adminDeleteWarga,
@@ -12,13 +13,28 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 export default function VerifikasiAkun() {
-  const [pending, setPending] = useState(listPendingWarga());
-  const [all, setAll] = useState(listAllWarga());
+  const [searchTerm, setSearchTerm] = useState("");
+  const [allWarga, setAllWarga] = useState(listAllWarga());
   const [tempMsg, setTempMsg] = useState<string | null>(null);
+  
+  const pending = allWarga.filter(w => w.status === "pending");
+  const all = allWarga;
+  
+  // Filter berdasarkan pencarian
+  const filteredPending = pending.filter(w => 
+    !searchTerm.trim() || 
+    w.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    w.nik.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+  
+  const filteredAll = all.filter(w => 
+    !searchTerm.trim() || 
+    w.nama.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    w.nik.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   function refresh() {
-    setPending(listPendingWarga());
-    setAll(listAllWarga());
+    setAllWarga(listAllWarga());
   }
 
   useEffect(() => {
@@ -45,7 +61,17 @@ export default function VerifikasiAkun() {
   return (
     <AppLayout>
       <div className="mx-auto max-w-5xl">
-        <h1 className="text-2xl font-bold mb-4">Verifikasi Akun Warga</h1>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+          <h1 className="text-2xl font-bold">Verifikasi Akun Warga</h1>
+          <div className="w-full sm:w-80">
+            <Input
+              placeholder="Cari berdasarkan Nama atau NIK..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full"
+            />
+          </div>
+        </div>
         <div className="mb-4">
           <Link to="/admin">
             <Button
@@ -56,6 +82,13 @@ export default function VerifikasiAkun() {
             </Button>
           </Link>
         </div>
+        {searchTerm && (
+          <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
+            <p className="text-sm text-blue-700">
+              Menampilkan {filteredPending.length} akun pending dan {filteredAll.length} total akun dari pencarian "{searchTerm}"
+            </p>
+          </div>
+        )}
         {tempMsg && (
           <div className="mb-4 rounded-md border bg-amber-50 p-3 text-sm">
             {tempMsg}
@@ -68,12 +101,12 @@ export default function VerifikasiAkun() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {pending.length === 0 && (
+                {filteredPending.length === 0 && (
                   <p className="text-sm text-muted-foreground">
-                    Tidak ada pengajuan baru.
+                    {searchTerm ? `Tidak ditemukan akun pending yang sesuai dengan "${searchTerm}".` : "Tidak ada pengajuan baru."}
                   </p>
                 )}
-                {pending.map((u) => (
+                {filteredPending.map((u) => (
                   <div
                     key={u.nik}
                     className="flex items-center justify-between rounded-lg border p-3"
@@ -112,12 +145,12 @@ export default function VerifikasiAkun() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {all.length === 0 && (
+                {filteredAll.length === 0 && (
                   <p className="text-sm text-muted-foreground">
-                    Belum ada akun warga.
+                    {searchTerm ? `Tidak ditemukan akun yang sesuai dengan "${searchTerm}".` : "Belum ada akun warga."}
                   </p>
                 )}
-                {all.map((u) => (
+                {filteredAll.map((u) => (
                   <div
                     key={u.nik}
                     className="flex items-center justify-between rounded-lg border p-3"
