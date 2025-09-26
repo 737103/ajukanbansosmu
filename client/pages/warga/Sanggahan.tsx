@@ -16,6 +16,7 @@ import {
   createSanggahan,
   deleteSanggahan,
   listSanggahanByPengaju,
+  listBansosByNik,
 } from "@/lib/data";
 import { FormEvent, useMemo, useState } from "react";
 
@@ -76,6 +77,16 @@ export default function Sanggahan() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
+    // Blokir pengajuan sanggahan jika ajuan bansos milik warga berstatus ditolak
+    if (myNik) {
+      const myBansos = listBansosByNik(myNik);
+      if (myBansos.some(b => b.status === "ditolak")) {
+        setErr(
+          "⛔ Tidak dapat membuat sanggahan. Ajuan bansos Anda berstatus ditolak. Tunggu hingga admin menghapus ajuan di menu Kelola Bansos."
+        );
+        return;
+      }
+    }
     const tgt = mode === "self" ? myNik! : targetNik.trim();
     
     // Validasi NIK untuk sanggahan warga lain
