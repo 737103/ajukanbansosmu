@@ -10,6 +10,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { getSession } from "@/lib/auth";
 import { createBansos, deleteBansos, listBansosByNik } from "@/lib/data";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -314,55 +321,129 @@ export default function AjukanBansos() {
                     {new Date(a.createdAt).toLocaleString()}
                   </p>
                   <p className="text-sm mt-2">{a.deskripsi}</p>
-                  <div className="grid grid-cols-2 gap-2 mt-2">
-                    <div>
-                      <img
-                        src={a.ktpDataUrl}
-                        alt="KTP"
-                        className="w-full h-24 object-cover rounded border"
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">KTP</p>
-                    </div>
-                    <div>
-                      <img
-                        src={a.kkDataUrl}
-                        alt="KK"
-                        className="w-full h-24 object-cover rounded border"
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Kartu Keluarga
-                      </p>
-                    </div>
-                    <div>
-                      <img
-                        src={a.selfieDataUrl}
-                        alt="Selfie KTP"
-                        className="w-full h-24 object-cover rounded border"
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Selfie dengan E-KTP
-                      </p>
-                    </div>
-                    <div>
-                      <img
-                        src={a.rumahDepanDataUrl}
-                        alt="Depan"
-                        className="w-full h-24 object-cover rounded border"
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Rumah Tampak Depan
-                      </p>
-                    </div>
-                    <div>
-                      <img
-                        src={a.rumahDalamDataUrl}
-                        alt="Dalam"
-                        className="w-full h-24 object-cover rounded border"
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Rumah Tampak Dalam
-                      </p>
-                    </div>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-3">
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <div className="cursor-pointer group">
+                          <img
+                            src={a.ktpDataUrl}
+                            alt="KTP"
+                            className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                          />
+                          <p className="text-xs text-muted-foreground mt-1 text-center">KTP</p>
+                        </div>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                          <DialogTitle>KTP</DialogTitle>
+                        </DialogHeader>
+                        <img
+                          src={a.ktpDataUrl}
+                          alt="KTP"
+                          className="w-full h-auto rounded"
+                        />
+                      </DialogContent>
+                    </Dialog>
+
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <div className="cursor-pointer group">
+                          <img
+                            src={a.kkDataUrl}
+                            alt="KK"
+                            className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                          />
+                          <p className="text-xs text-muted-foreground mt-1 text-center">
+                            Kartu Keluarga
+                          </p>
+                        </div>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                          <DialogTitle>Kartu Keluarga</DialogTitle>
+                        </DialogHeader>
+                        <img
+                          src={a.kkDataUrl}
+                          alt="KK"
+                          className="w-full h-auto rounded"
+                        />
+                      </DialogContent>
+                    </Dialog>
+
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <div className="cursor-pointer group">
+                          <img
+                            src={a.selfieDataUrl}
+                            alt="Selfie KTP"
+                            className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                          />
+                          <p className="text-xs text-muted-foreground mt-1 text-center">
+                            Selfie dengan E-KTP
+                          </p>
+                        </div>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                          <DialogTitle>Selfie dengan E-KTP</DialogTitle>
+                        </DialogHeader>
+                        <img
+                          src={a.selfieDataUrl}
+                          alt="Selfie KTP"
+                          className="w-full h-auto rounded"
+                        />
+                      </DialogContent>
+                    </Dialog>
+
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <div className="cursor-pointer group">
+                          <img
+                            src={a.rumahDepanDataUrl}
+                            alt="Depan"
+                            className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                          />
+                          <p className="text-xs text-muted-foreground mt-1 text-center">
+                            Rumah Tampak Depan
+                          </p>
+                        </div>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                          <DialogTitle>Rumah Tampak Depan</DialogTitle>
+                        </DialogHeader>
+                        <img
+                          src={a.rumahDepanDataUrl}
+                          alt="Depan"
+                          className="w-full h-auto rounded"
+                        />
+                      </DialogContent>
+                    </Dialog>
+
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <div className="cursor-pointer group">
+                          <img
+                            src={a.rumahDalamDataUrl}
+                            alt="Dalam"
+                            className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                          />
+                          <p className="text-xs text-muted-foreground mt-1 text-center">
+                            Rumah Tampak Dalam
+                          </p>
+                        </div>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                          <DialogTitle>Rumah Tampak Dalam</DialogTitle>
+                        </DialogHeader>
+                        <img
+                          src={a.rumahDalamDataUrl}
+                          alt="Dalam"
+                          className="w-full h-auto rounded"
+                        />
+                      </DialogContent>
+                    </Dialog>
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
                     Lokasi: {a.location.lat.toFixed(6)},{" "}
