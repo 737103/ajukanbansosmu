@@ -3,6 +3,13 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { getSession, listAllWarga } from "@/lib/auth";
 import {
   createSanggahan,
@@ -252,15 +259,30 @@ export default function Sanggahan() {
                   <p className="text-sm mt-2">{s.alasan}</p>
                   {s.buktiDataUrl && (
                     <div className="mt-2">
-                      <img
-                        src={s.buktiDataUrl}
-                        alt="Bukti"
-                        className="w-full h-32 object-contain rounded border cursor-pointer hover:shadow-md transition-shadow"
-                        onClick={() => window.open(s.buktiDataUrl, '_blank')}
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        📎 Bukti sanggahan (klik untuk melihat full size)
-                      </p>
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <div className="cursor-pointer group">
+                            <img
+                              src={s.buktiDataUrl}
+                              alt="Bukti"
+                              className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            />
+                            <p className="text-xs text-muted-foreground mt-1 text-center">
+                              📎 Bukti sanggahan (klik untuk melihat full size)
+                            </p>
+                          </div>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-4xl">
+                          <DialogHeader>
+                            <DialogTitle>Bukti Sanggahan</DialogTitle>
+                          </DialogHeader>
+                          <img
+                            src={s.buktiDataUrl}
+                            alt="Bukti sanggahan"
+                            className="w-full h-auto rounded"
+                          />
+                        </DialogContent>
+                      </Dialog>
                     </div>
                   )}
                   <div className="mt-3 flex gap-2">

@@ -165,6 +165,10 @@ export function listAllWarga(): WargaUser[] {
   return readWarga();
 }
 
+export function listApprovedWarga(): WargaUser[] {
+  return readWarga().filter((u) => u.status === "approved");
+}
+
 export function adminAcceptWarga(nik: string) {
   const users = readWarga();
   const idx = users.findIndex((u) => u.nik === nik);
@@ -185,11 +189,11 @@ export function adminResetPassword(nik: string): string | null {
   const users = readWarga();
   const idx = users.findIndex((u) => u.nik === nik);
   if (idx < 0) return null;
-  const temp = generateTempPassword();
-  users[idx].password = temp;
+  const defaultPassword = "123456";
+  users[idx].password = defaultPassword;
   users[idx].updatedAt = nowISO();
   writeWarga(users);
-  return temp;
+  return defaultPassword;
 }
 
 export function updateAdminCredentials(input: { username?: string; password?: string }) {
