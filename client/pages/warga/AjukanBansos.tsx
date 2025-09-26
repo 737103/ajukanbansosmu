@@ -116,15 +116,19 @@ export default function AjukanBansos() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    // Blokir jika ada ajuan dengan status ditolak yang belum dihapus admin
-    if (apps.some((a) => a.status === "ditolak")) {
+    // Aturan: Hanya boleh mengajukan sekali, kecuali admin telah menghapus data
+    if (apps.length > 0) {
+      const hasDitolak = apps.some((a) => a.status === "ditolak");
       setErr(
-        "Ajuan Anda sebelumnya berstatus ditolak. Anda tidak dapat mengajukan lagi sebelum admin menghapus ajuan tersebut di menu Kelola Bansos."
+        hasDitolak
+          ? "Ajuan sebelumnya berstatus ditolak. Tunggu admin menghapus ajuan di Kelola Bansos sebelum mengajukan kembali."
+          : "Anda sudah memiliki ajuan bansos. Tidak dapat mengajukan lagi."
       );
       toast({
         title: "⛔ Tidak dapat mengajukan",
-        description:
-          "Ajuan sebelumnya ditolak. Tunggu admin menghapus ajuan di Kelola Bansos sebelum mengajukan kembali.",
+        description: hasDitolak
+          ? "Ajuan sebelumnya ditolak. Tunggu admin menghapus ajuan di Kelola Bansos sebelum mengajukan kembali."
+          : "Anda sudah memiliki ajuan bansos yang tercatat.",
         duration: 6000,
       });
       return;

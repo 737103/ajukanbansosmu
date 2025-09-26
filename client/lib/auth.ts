@@ -120,6 +120,11 @@ export function registerWarga(input: {
   if (exists) {
     return { ok: false, error: "NIK sudah terdaftar. Hubungi admin jika perlu bantuan." };
   }
+  // Tolak pendaftaran jika No. KK sudah pernah terdaftar (apapun status akunnya)
+  const duplicateKk = users.find((u) => u.kk === kk);
+  if (duplicateKk) {
+    return { ok: false, error: "No. KK sudah terdaftar. Pendaftaran ditolak." };
+  }
   const user: WargaUser = {
     nik,
     kk,
