@@ -177,7 +177,9 @@ export default function AjukanBansos() {
                   <SelectContent>
                     <SelectItem value="PKH">PKH</SelectItem>
                     <SelectItem value="BNPT">BNPT</SelectItem>
-                    <SelectItem value="PBI/Non bansos">PBI/Non bansos</SelectItem>
+                    <SelectItem value="PBI/Non bansos">
+                      PBI/Non bansos
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -222,9 +224,19 @@ export default function AjukanBansos() {
                 )}
               </div>
               <div>
-                <label className="text-sm">Selfi dengan E-KTP (JPG/JPEG, maks 500KB)</label>
-                <Input type="file" accept="image/jpeg,image/jpg" onChange={(e) => handleFile(e, setSelfie)} />
-                {selfie && <p className="text-xs text-muted-foreground mt-1">File terunggah.</p>}
+                <label className="text-sm">
+                  Selfi dengan E-KTP (JPG/JPEG, maks 500KB)
+                </label>
+                <Input
+                  type="file"
+                  accept="image/jpeg,image/jpg"
+                  onChange={(e) => handleFile(e, setSelfie)}
+                />
+                {selfie && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    File terunggah.
+                  </p>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -304,24 +316,52 @@ export default function AjukanBansos() {
                   <p className="text-sm mt-2">{a.deskripsi}</p>
                   <div className="grid grid-cols-2 gap-2 mt-2">
                     <div>
-                      <img src={a.ktpDataUrl} alt="KTP" className="w-full h-24 object-cover rounded border" />
+                      <img
+                        src={a.ktpDataUrl}
+                        alt="KTP"
+                        className="w-full h-24 object-cover rounded border"
+                      />
                       <p className="text-xs text-muted-foreground mt-1">KTP</p>
                     </div>
                     <div>
-                      <img src={a.kkDataUrl} alt="KK" className="w-full h-24 object-cover rounded border" />
-                      <p className="text-xs text-muted-foreground mt-1">Kartu Keluarga</p>
+                      <img
+                        src={a.kkDataUrl}
+                        alt="KK"
+                        className="w-full h-24 object-cover rounded border"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Kartu Keluarga
+                      </p>
                     </div>
                     <div>
-                      <img src={a.selfieDataUrl} alt="Selfie KTP" className="w-full h-24 object-cover rounded border" />
-                      <p className="text-xs text-muted-foreground mt-1">Selfie dengan E-KTP</p>
+                      <img
+                        src={a.selfieDataUrl}
+                        alt="Selfie KTP"
+                        className="w-full h-24 object-cover rounded border"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Selfie dengan E-KTP
+                      </p>
                     </div>
                     <div>
-                      <img src={a.rumahDepanDataUrl} alt="Depan" className="w-full h-24 object-cover rounded border" />
-                      <p className="text-xs text-muted-foreground mt-1">Rumah Tampak Depan</p>
+                      <img
+                        src={a.rumahDepanDataUrl}
+                        alt="Depan"
+                        className="w-full h-24 object-cover rounded border"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Rumah Tampak Depan
+                      </p>
                     </div>
                     <div>
-                      <img src={a.rumahDalamDataUrl} alt="Dalam" className="w-full h-24 object-cover rounded border" />
-                      <p className="text-xs text-muted-foreground mt-1">Rumah Tampak Dalam</p>
+                      <img
+                        src={a.rumahDalamDataUrl}
+                        alt="Dalam"
+                        className="w-full h-24 object-cover rounded border"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Rumah Tampak Dalam
+                      </p>
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">

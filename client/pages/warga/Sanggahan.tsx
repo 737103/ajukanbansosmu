@@ -53,8 +53,14 @@ export default function Sanggahan() {
     if (!f) return;
     const validType = ["image/jpeg", "image/jpg"].includes(f.type);
     const maxSize = 500 * 1024;
-    if (!validType) { setErr("Hanya menerima JPG/JPEG"); return; }
-    if (f.size > maxSize) { setErr("Ukuran file maksimal 500KB"); return; }
+    if (!validType) {
+      setErr("Hanya menerima JPG/JPEG");
+      return;
+    }
+    if (f.size > maxSize) {
+      setErr("Ukuran file maksimal 500KB");
+      return;
+    }
     setErr(null);
     const dataUrl = await readAsDataURL(f);
     setBukti(dataUrl);
@@ -64,13 +70,29 @@ export default function Sanggahan() {
     e.preventDefault();
     const tgt = mode === "self" ? myNik! : targetNik.trim();
     if (mode === "other") {
-      if (!/^\d{16}$/.test(tgt)) { setErr("NIK harus 16 digit"); return; }
-      const approved = listAllWarga().some((u) => u.nik === tgt && u.status === "approved");
-      if (!approved) { setErr("NIK belum terdaftar atau belum diverifikasi"); return; }
+      if (!/^\d{16}$/.test(tgt)) {
+        setErr("NIK harus 16 digit");
+        return;
+      }
+      const approved = listAllWarga().some(
+        (u) => u.nik === tgt && u.status === "approved",
+      );
+      if (!approved) {
+        setErr("NIK belum terdaftar atau belum diverifikasi");
+        return;
+      }
     }
-    if (!alasan.trim() || !bukti) { setErr("Lengkapi semua field"); return; }
+    if (!alasan.trim() || !bukti) {
+      setErr("Lengkapi semua field");
+      return;
+    }
     setErr(null);
-    createSanggahan({ pengajuNik: myNik!, targetNik: tgt, alasan, buktiDataUrl: bukti });
+    createSanggahan({
+      pengajuNik: myNik!,
+      targetNik: tgt,
+      alasan,
+      buktiDataUrl: bukti,
+    });
     setTargetNik("");
     setAlasan("");
     setBukti("");
@@ -142,16 +164,28 @@ export default function Sanggahan() {
                 <label className="text-sm">Alasan</label>
                 <textarea
                   value={alasan}
-                  onChange={(e) => setAlasan(e.target.value)} required
+                  onChange={(e) => setAlasan(e.target.value)}
+                  required
                   className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   rows={4}
                   placeholder="Jelaskan alasan sanggahan."
                 />
               </div>
               <div>
-                <label className="text-sm">Upload Bukti (JPG/JPEG, maks 500KB)</label>
-                <Input type="file" accept="image/jpeg,image/jpg" onChange={handleFile} required />
-                {bukti && <p className="text-xs text-muted-foreground mt-1">Bukti terunggah.</p>}
+                <label className="text-sm">
+                  Upload Bukti (JPG/JPEG, maks 500KB)
+                </label>
+                <Input
+                  type="file"
+                  accept="image/jpeg,image/jpg"
+                  onChange={handleFile}
+                  required
+                />
+                {bukti && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Bukti terunggah.
+                  </p>
+                )}
               </div>
               <Button type="submit">Kirim Sanggahan</Button>
             </form>
@@ -180,8 +214,14 @@ export default function Sanggahan() {
                   <p className="text-sm mt-2">{s.alasan}</p>
                   {s.buktiDataUrl && (
                     <div className="mt-2">
-                      <img src={s.buktiDataUrl} alt="Bukti" className="w-full h-24 object-cover rounded border" />
-                      <p className="text-xs text-muted-foreground mt-1">Bukti</p>
+                      <img
+                        src={s.buktiDataUrl}
+                        alt="Bukti"
+                        className="w-full h-24 object-cover rounded border"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Bukti
+                      </p>
                     </div>
                   )}
                   <div className="mt-3 flex gap-2">

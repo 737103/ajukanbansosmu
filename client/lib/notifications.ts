@@ -21,7 +21,13 @@ function uid() {
 
 export function addNotification(nik: string, message: string) {
   const items = read();
-  items.unshift({ id: uid(), nik, message, createdAt: new Date().toISOString(), read: false });
+  items.unshift({
+    id: uid(),
+    nik,
+    message,
+    createdAt: new Date().toISOString(),
+    read: false,
+  });
   write(items);
 }
 
