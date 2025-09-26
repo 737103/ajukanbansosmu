@@ -32,6 +32,7 @@ export default function AjukanBansos() {
   const [kk, setKk] = useState<string>("");
   const [rumahDepan, setRumahDepan] = useState<string>("");
   const [rumahDalam, setRumahDalam] = useState<string>("");
+  const [selfie, setSelfie] = useState<string>("");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
     null,
   );
@@ -112,6 +113,7 @@ export default function AjukanBansos() {
       !coords ||
       !ktp ||
       !kk ||
+      !selfie ||
       !rumahDepan ||
       !rumahDalam
     ) {
@@ -127,12 +129,14 @@ export default function AjukanBansos() {
       kkDataUrl: kk,
       rumahDepanDataUrl: rumahDepan,
       rumahDalamDataUrl: rumahDalam,
+      selfieDataUrl: selfie,
       location: coords,
     });
     setKategori("");
     setDeskripsi("");
     setKtp("");
     setKk("");
+    setSelfie("");
     setRumahDepan("");
     setRumahDalam("");
     setRefreshKey((k) => k + 1);
@@ -171,10 +175,9 @@ export default function AjukanBansos() {
                     <SelectValue placeholder="Pilih kategori" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Sembako">Sembako</SelectItem>
                     <SelectItem value="PKH">PKH</SelectItem>
-                    <SelectItem value="BLT">BLT</SelectItem>
-                    <SelectItem value="Lainnya">Lainnya</SelectItem>
+                    <SelectItem value="BNPT">BNPT</SelectItem>
+                    <SelectItem value="PBI/Non bansos">PBI/Non bansos</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -217,6 +220,11 @@ export default function AjukanBansos() {
                     File terunggah.
                   </p>
                 )}
+              </div>
+              <div>
+                <label className="text-sm">Selfi dengan E-KTP (JPG/JPEG, maks 500KB)</label>
+                <Input type="file" accept="image/jpeg,image/jpg" onChange={(e) => handleFile(e, setSelfie)} />
+                {selfie && <p className="text-xs text-muted-foreground mt-1">File terunggah.</p>}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -303,6 +311,11 @@ export default function AjukanBansos() {
                     <img
                       src={a.kkDataUrl}
                       alt="KK"
+                      className="w-full h-24 object-cover rounded border"
+                    />
+                    <img
+                      src={a.selfieDataUrl}
+                      alt="Selfie KTP"
                       className="w-full h-24 object-cover rounded border"
                     />
                     <img
