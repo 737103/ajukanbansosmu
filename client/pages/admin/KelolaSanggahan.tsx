@@ -15,7 +15,8 @@ import {
   listAllSanggahan, 
   adminUpdateSanggahanStatus, 
   updateBansosStatus,
-  getBansosByNik 
+  getBansosByNik,
+  adminDeleteSanggahan
 } from "@/lib/data";
 import { addNotification } from "@/lib/notifications";
 import { useMemo, useState } from "react";
@@ -26,6 +27,8 @@ export default function KelolaSanggahan() {
   const [adminResponse, setAdminResponse] = useState("");
   const [showResponseDialog, setShowResponseDialog] = useState(false);
   const [pendingAction, setPendingAction] = useState<"diterima" | "ditolak" | null>(null);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [sanggahanToDelete, setSanggahanToDelete] = useState<string | null>(null);
 
   const sanggahan = useMemo(() => listAllSanggahan(), [refreshKey]);
 
@@ -81,6 +84,23 @@ export default function KelolaSanggahan() {
   function handleSubmitResponse() {
     if (!selectedSanggahan || !pendingAction) return;
     executeAction(selectedSanggahan, pendingAction, adminResponse);
+  }
+
+  function handleDeleteClick(id: string) {
+    setSanggahanToDelete(id);
+    setShowDeleteDialog(true);
+  }
+
+  function handleConfirmDelete() {
+    if (!sanggahanToDelete) return;
+    
+    adminDeleteSanggahan(sanggahanToDelete);
+    refresh();
+    setShowDeleteDialog(false);
+    setSanggahanToDelete(null);
+    
+    // Tampilkan notifikasi sukses
+    alert("✅ Sanggahan berhasil dihapus!");
   }
 
   function getStatusBadge(status?: string) {
@@ -193,31 +213,41 @@ export default function KelolaSanggahan() {
                 )}
 
                 {/* Tombol Aksi */}
-                {s.status !== "diterima" && s.status !== "ditolak" && (
-                  <div className="flex flex-wrap gap-2 pt-3 border-t">
-                    <Button 
-                      size="sm" 
-                      onClick={() => handleAction(s.id, "diterima")}
-                      className="bg-green-600 hover:bg-green-700"
-                    >
-                      ✅ Terima
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => handleAction(s.id, "ditolak")}
-                    >
-                      ❌ Tolak
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleAction(s.id, "diproses")}
-                    >
-                      ⏳ Proses
-                    </Button>
-                  </div>
-                )}
+                <div className="flex flex-wrap gap-2 pt-3 border-t">
+                  {s.status !== "diterima" && s.status !== "ditolak" && (
+                    <>
+                      <Button 
+                        size="sm" 
+                        onClick={() => handleAction(s.id, "diterima")}
+                        className="bg-green-600 hover:bg-green-700"
+                      >
+                        ✅ Terima
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleAction(s.id, "ditolak")}
+                      >
+                        ❌ Tolak
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleAction(s.id, "diproses")}
+                      >
+                        ⏳ Proses
+                      </Button>
+                    </>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleDeleteClick(s.id)}
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                  >
+                    🗑️ Hapus
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
@@ -254,6 +284,34 @@ export default function KelolaSanggahan() {
                 disabled={!adminResponse.trim()}
               >
                 {pendingAction === "ditolak" ? "Tolak Sanggahan" : "Kirim Respons"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog konfirmasi hapus */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Konfirmasi Hapus Sanggahan</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">
+              Apakah Anda yakin ingin menghapus sanggahan ini? Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div className="flex gap-2 justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setShowDeleteDialog(false)}
+              >
+                Batal
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={handleConfirmDelete}
+              >
+                🗑️ Hapus Sanggahan
               </Button>
             </div>
           </div>

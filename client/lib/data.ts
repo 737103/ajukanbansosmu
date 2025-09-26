@@ -128,6 +128,14 @@ export function deleteSanggahan(id: string, nik: string) {
   );
 }
 
+export function adminDeleteSanggahan(id: string) {
+  const items = read<SanggahanItem>(LS.sanggahan);
+  write(
+    LS.sanggahan,
+    items.filter((s) => s.id !== id),
+  );
+}
+
 export function listAllSanggahan(): SanggahanItem[] {
   return read<SanggahanItem>(LS.sanggahan);
 }
