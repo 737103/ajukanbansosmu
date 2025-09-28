@@ -508,6 +508,7 @@ export default function AjukanBansos() {
                           src={a.rumah_depan_data_url}
                           alt="Depan"
                           className="w-full h-auto rounded"
+                          onError={handleImageError}
                         />
                       </DialogContent>
                     </Dialog>
@@ -519,6 +520,7 @@ export default function AjukanBansos() {
                             src={a.rumah_dalam_data_url}
                             alt="Dalam"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            onError={handleImageError}
                           />
                           <p className="text-xs text-muted-foreground mt-1 text-center">
                             Rumah Tampak Dalam
@@ -533,6 +535,7 @@ export default function AjukanBansos() {
                           src={a.rumah_dalam_data_url}
                           alt="Dalam"
                           className="w-full h-auto rounded"
+                          onError={handleImageError}
                         />
                       </DialogContent>
                     </Dialog>

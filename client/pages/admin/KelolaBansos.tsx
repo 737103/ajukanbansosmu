@@ -20,6 +20,10 @@ import {
 import { addNotification } from "@/lib/notifications";
 import { useEffect, useState } from "react";
 
+function handleImageError(e: React.SyntheticEvent<HTMLImageElement, Event>) {
+  e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2Y3ZjdmNyIvPjx0ZXh0IHg9IjUwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+SW1hZ2UgRXJyb3I8L3RleHQ+PC9zdmc+';
+}
+
 export default function KelolaBansos() {
   const [searchTerm, setSearchTerm] = useState("");
   const [allApps, setAllApps] = useState<any[]>([]);
@@ -161,13 +165,13 @@ export default function KelolaBansos() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
                       <p><span className="font-medium">NIK:</span> {a.nik}</p>
                       <p><span className="font-medium">Kategori:</span> {a.kategori}</p>
-                      <p><span className="font-medium">Tanggal Ajuan:</span> {new Date(a.createdAt).toLocaleString()}</p>
+                      <p><span className="font-medium">Tanggal Ajuan:</span> {new Date(a.created_at).toLocaleString()}</p>
                       <p><span className="font-medium">Lokasi:</span> {a.location.lat.toFixed(6)}, {a.location.lng.toFixed(6)}</p>
                     </div>
-                    {(a as any).rejectReason && a.status === "ditolak" && (
+                    {a.reject_reason && a.status === "ditolak" && (
                       <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded">
                         <p className="text-sm text-red-700">
-                          <span className="font-medium">Alasan ditolak:</span> {(a as any).rejectReason}
+                          <span className="font-medium">Alasan ditolak:</span> {a.reject_reason}
                         </p>
                       </div>
                     )}
@@ -190,9 +194,10 @@ export default function KelolaBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.ktpDataUrl}
+                            src={a.ktp_data_url}
                             alt="KTP"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            onError={handleImageError}
                           />
                           <p className="text-xs text-muted-foreground mt-1 text-center">KTP</p>
                         </div>
@@ -202,9 +207,10 @@ export default function KelolaBansos() {
                           <DialogTitle>KTP - {a.nama}</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.ktpDataUrl}
+                          src={a.ktp_data_url}
                           alt="KTP"
                           className="w-full h-auto rounded"
+                          onError={handleImageError}
                         />
                       </DialogContent>
                     </Dialog>
@@ -214,9 +220,10 @@ export default function KelolaBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.kkDataUrl}
+                            src={a.kk_data_url}
                             alt="KK"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            onError={handleImageError}
                           />
                           <p className="text-xs text-muted-foreground mt-1 text-center">Kartu Keluarga</p>
                         </div>
@@ -226,22 +233,24 @@ export default function KelolaBansos() {
                           <DialogTitle>Kartu Keluarga - {a.nama}</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.kkDataUrl}
+                          src={a.kk_data_url}
                           alt="KK"
                           className="w-full h-auto rounded"
+                          onError={handleImageError}
                         />
                       </DialogContent>
                     </Dialog>
 
                     {/* Selfie KTP */}
-                    {(a as any).selfieDataUrl && (
+                    {a.selfie_data_url && (
                       <Dialog>
                         <DialogTrigger asChild>
                           <div className="cursor-pointer group">
                             <img
-                              src={(a as any).selfieDataUrl}
+                              src={a.selfie_data_url}
                               alt="Selfie KTP"
                               className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                              onError={handleImageError}
                             />
                             <p className="text-xs text-muted-foreground mt-1 text-center">Selfie dengan E-KTP</p>
                           </div>
@@ -251,9 +260,10 @@ export default function KelolaBansos() {
                             <DialogTitle>Selfie dengan E-KTP - {a.nama}</DialogTitle>
                           </DialogHeader>
                           <img
-                            src={(a as any).selfieDataUrl}
+                            src={a.selfie_data_url}
                             alt="Selfie KTP"
                             className="w-full h-auto rounded"
+                            onError={handleImageError}
                           />
                         </DialogContent>
                       </Dialog>
@@ -264,9 +274,10 @@ export default function KelolaBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.rumahDepanDataUrl}
+                            src={a.rumah_depan_data_url}
                             alt="Depan"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            onError={handleImageError}
                           />
                           <p className="text-xs text-muted-foreground mt-1 text-center">Rumah Tampak Depan</p>
                         </div>
@@ -276,9 +287,10 @@ export default function KelolaBansos() {
                           <DialogTitle>Rumah Tampak Depan - {a.nama}</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.rumahDepanDataUrl}
+                          src={a.rumah_depan_data_url}
                           alt="Depan"
                           className="w-full h-auto rounded"
+                          onError={handleImageError}
                         />
                       </DialogContent>
                     </Dialog>
@@ -288,9 +300,10 @@ export default function KelolaBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.rumahDalamDataUrl}
+                            src={a.rumah_dalam_data_url}
                             alt="Dalam"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            onError={handleImageError}
                           />
                           <p className="text-xs text-muted-foreground mt-1 text-center">Rumah Tampak Dalam</p>
                         </div>
@@ -300,9 +313,10 @@ export default function KelolaBansos() {
                           <DialogTitle>Rumah Tampak Dalam - {a.nama}</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.rumahDalamDataUrl}
+                          src={a.rumah_dalam_data_url}
                           alt="Dalam"
                           className="w-full h-auto rounded"
+                          onError={handleImageError}
                         />
                       </DialogContent>
                     </Dialog>
