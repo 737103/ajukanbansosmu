@@ -62,7 +62,8 @@ export async function uploadFile(
       .from(config.bucket)
       .upload(filePath, blob, {
         cacheControl: '3600',
-        upsert: false
+        upsert: false,
+        contentType: correctMimeType
       });
 
     if (error) {
