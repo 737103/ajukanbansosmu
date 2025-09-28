@@ -11,14 +11,25 @@ export default function WargaLogin() {
   const [nik, setNik] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const res = loginWarga(nik, password);
-    if (res.ok) {
-      nav("/warga");
-    } else {
-      setError(res.error);
+    setError(null);
+    setIsLoading(true);
+    
+    try {
+      const res = await loginWarga(nik, password);
+      if (res.ok) {
+        nav("/warga");
+      } else {
+        setError(res.error);
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      setError("Terjadi kesalahan saat login. Silakan coba lagi.");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -40,7 +51,9 @@ export default function WargaLogin() {
                 <Input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="••••••" />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button type="submit">Masuk</Button>
+              <Button type="submit" disabled={isLoading}>
+                {isLoading ? "Memproses..." : "Masuk"}
+              </Button>
             </form>
             <p className="text-sm mt-3">Belum punya akun? <Link to="/auth/register" className="text-primary underline">Daftar Akun</Link></p>
             <div className="mt-4 flex justify-center">

@@ -118,12 +118,13 @@ export default function VerifikasiAkun() {
             {tempMsg}
           </div>
         )}
-        {isLoading && (
-          <div className="mb-4 p-4 text-center">
+        
+        {isLoading ? (
+          <div className="text-center py-8">
             <p className="text-muted-foreground">Memuat data warga...</p>
           </div>
-        )}
-        <div className="grid md:grid-cols-2 gap-6">
+        ) : (
+          <div className="grid md:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
               <CardTitle>Menunggu Verifikasi</CardTitle>
@@ -223,6 +224,7 @@ export default function VerifikasiAkun() {
             </CardContent>
           </Card>
         </div>
+        )}
       </div>
     </AppLayout>
   );
