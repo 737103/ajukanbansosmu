@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Direct Browser Fetch</title>
+</head>
+<body>
+    <h1>Test Direct Browser Fetch to Supabase</h1>
+    <div id="results"></div>
+    <button onclick="testDirectFetch()">Test Direct Fetch</button>
+    
+    <script>
+        const supabaseUrl = 'https://whagnxoveqgadudxxxsw.supabase.co';
+        const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndoYWdueG92ZXFnYWR1ZHh4eHN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkwMTY1MjcsImV4cCI6MjA3NDU5MjUyN30.cXq2pkuY8V10ymWrW9KjEL4M_S-J8EnwvXgkGQJfOGA';
+        
+        async function testDirectFetch() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<p>Testing direct fetch...</p>';
+            
+            try {
+                // Test the exact URL that's failing
+                const url = `${supabaseUrl}/rest/v1/warga_users?select=nik&nik=eq.7371032582563691`;
+                
+                console.log('Testing URL:', url);
+                
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'apikey': supabaseAnonKey,
+                        'Authorization': `Bearer ${supabaseAnonKey}`
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    results.innerHTML += `<p>❌ Error ${response.status}: ${errorText}</p>`;
+                    console.error('Error response:', errorText);
+                    
+                    if (response.status === 406) {
+                        results.innerHTML += `<p>🔍 406 Not Acceptable - same error as in app!</p>`;
+                    }
+                } else {
+                    const data = await response.json();
+                    results.innerHTML += `<p>✅ Success: ${JSON.stringify(data)}</p>`;
+                    console.log('Success:', data);
+                }
+                
+                // Test KK query
+                results.innerHTML += '<p>Testing KK query...</p>';
+                const kkUrl = `${supabaseUrl}/rest/v1/warga_users?select=kk&kk=eq.1111111111111111`;
+                
+                const kkResponse = await fetch(kkUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'apikey': supabaseAnonKey,
+                        'Authorization': `Bearer ${supabaseAnonKey}`
+                    }
+                });
+                
+                console.log('KK Response status:', kkResponse.status);
+                
+                if (!kkResponse.ok) {
+                    const kkErrorText = await kkResponse.text();
+                    results.innerHTML += `<p>❌ KK Error ${kkResponse.status}: ${kkErrorText}</p>`;
+                    console.error('KK Error response:', kkErrorText);
+                } else {
+                    const kkData = await kkResponse.json();
+                    results.innerHTML += `<p>✅ KK Success: ${JSON.stringify(kkData)}</p>`;
+                    console.log('KK Success:', kkData);
+                }
+                
+            } catch (error) {
+                results.innerHTML += `<p>❌ Fetch error: ${error.message}</p>`;
+                console.error('Fetch error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -20,38 +20,50 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [konfirmasi, setKonfirmasi] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setIsLoading(true);
+    
     if (password !== konfirmasi) {
       setError("Konfirmasi password tidak sama");
+      setIsLoading(false);
       return;
     }
-    const res = registerWarga({ nik, kk, rt, rw, wa, nama, alamat, password });
-    if (res.ok) {
-      // Tampilkan toast notification
-      toast({
-        title: "🎉 Akun anda berhasil didaftar",
-        description: "Tunggu verifikasi admin sebelum login.",
-        duration: 5000,
-      });
-      
-      // Reset form
-      setNik("");
-      setKk("");
-      setRt("");
-      setRw("");
-      setWa("");
-      setNama("");
-      setAlamat("");
-      setPassword("");
-      setKonfirmasi("");
-      
-      // Redirect ke halaman login setelah 2 detik
-      setTimeout(() => nav("/auth/warga-login"), 2000);
-    } else {
-      setError((res as { error: string }).error);
+    
+    try {
+      const res = await registerWarga({ nik, kk, rt, rw, wa, nama, alamat, password });
+      if (res.ok) {
+        // Tampilkan toast notification
+        toast({
+          title: "🎉 Akun anda berhasil didaftar",
+          description: "Tunggu verifikasi admin sebelum login.",
+          duration: 5000,
+        });
+        
+        // Reset form
+        setNik("");
+        setKk("");
+        setRt("");
+        setRw("");
+        setWa("");
+        setNama("");
+        setAlamat("");
+        setPassword("");
+        setKonfirmasi("");
+        
+        // Redirect ke halaman login setelah 2 detik
+        setTimeout(() => nav("/auth/warga-login"), 2000);
+      } else {
+        setError((res as { error: string }).error);
+      }
+    } catch (error) {
+      console.error('Registration error:', error);
+      setError("Terjadi kesalahan saat mendaftar. Silakan coba lagi.");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -159,7 +171,9 @@ export default function Register() {
                 />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button type="submit">Daftar</Button>
+              <Button type="submit" disabled={isLoading}>
+                {isLoading ? "Mendaftar..." : "Daftar"}
+              </Button>
             </form>
             <p className="text-xs text-muted-foreground mt-3">
               Catatan: pendaftaran berbasis NIK dan hanya sekali. Jika admin

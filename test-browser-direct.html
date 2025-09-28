@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Supabase Browser Direct</title>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <h1>Supabase Browser Test - Direct</h1>
+    <div id="results"></div>
+    <button onclick="testSupabase()">Test Supabase</button>
+    
+    <script>
+        const supabaseUrl = 'https://whagnxoveqgadudxxxsw.supabase.co';
+        const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndoYWdueG92ZXFnYWR1ZHh4eHN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkwMTY1MjcsImV4cCI6MjA3NDU5MjUyN30.cXq2pkuY8V10ymWrW9KjEL4M_S-J8EnwvXgkGQJfOGA';
+        
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey, {
+            auth: {
+                autoRefreshToken: false,
+                persistSession: false,
+                detectSessionInUrl: false
+            },
+            global: {
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'apikey': supabaseAnonKey
+                }
+            }
+        });
+        
+        async function testSupabase() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                // Test warga_users query
+                console.log('Testing warga_users...');
+                const { data: wargaData, error: wargaError } = await supabase
+                    .from('warga_users')
+                    .select('nik')
+                    .eq('nik', '7371032582563691');
+                
+                if (wargaError) {
+                    results.innerHTML += `<p>❌ warga_users error: ${wargaError.message}</p>`;
+                    console.error('warga_users error:', wargaError);
+                } else {
+                    results.innerHTML += `<p>✅ warga_users success: ${JSON.stringify(wargaData)}</p>`;
+                    console.log('warga_users success:', wargaData);
+                }
+                
+                // Test admin_users query
+                console.log('Testing admin_users...');
+                const { data: adminData, error: adminError } = await supabase
+                    .from('admin_users')
+                    .select('*')
+                    .eq('username', 'admin');
+                
+                if (adminError) {
+                    results.innerHTML += `<p>❌ admin_users error: ${adminError.message}</p>`;
+                    console.error('admin_users error:', adminError);
+                } else {
+                    results.innerHTML += `<p>✅ admin_users success: ${JSON.stringify(adminData)}</p>`;
+                    console.log('admin_users success:', adminData);
+                }
+                
+                // Test insert
+                console.log('Testing insert...');
+                const testData = {
+                    nik: '9999999999999999',
+                    kk: '9999999999999999',
+                    rt: '99',
+                    rw: '99',
+                    wa: '089999999999',
+                    nama: 'Test Browser User',
+                    alamat: 'Test Address',
+                    password: 'test123'
+                };
+                
+                const { data: insertData, error: insertError } = await supabase
+                    .from('warga_users')
+                    .insert(testData)
+                    .select();
+                
+                if (insertError) {
+                    results.innerHTML += `<p>❌ Insert error: ${insertError.message}</p>`;
+                    console.error('Insert error:', insertError);
+                } else {
+                    results.innerHTML += `<p>✅ Insert success: ${JSON.stringify(insertData)}</p>`;
+                    console.log('Insert success:', insertData);
+                    
+                    // Clean up
+                    await supabase
+                        .from('warga_users')
+                        .delete()
+                        .eq('nik', '9999999999999999');
+                    results.innerHTML += `<p>✅ Test data cleaned up</p>`;
+                }
+                
+            } catch (error) {
+                results.innerHTML += `<p>❌ General error: ${error.message}</p>`;
+                console.error('General error:', error);
+            }
+        }
+    </script>
+</body>
+</html>
