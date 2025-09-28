@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { getSession, getWargaByNik } from "@/lib/auth";
 import { createBansos, deleteBansos, listBansosByNik } from "@/lib/data";
+import { uploadBansosDocuments } from "@/lib/storage";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -50,6 +51,13 @@ export default function AjukanBansos() {
     null,
   );
   const [err, setErr] = useState<string | null>(null);
+  
+  // File objects for storage upload
+  const [ktpFile, setKtpFile] = useState<File | null>(null);
+  const [kkFile, setKkFile] = useState<File | null>(null);
+  const [selfieFile, setSelfieFile] = useState<File | null>(null);
+  const [rumahDepanFile, setRumahDepanFile] = useState<File | null>(null);
+  const [rumahDalamFile, setRumahDalamFile] = useState<File | null>(null);
 
   useEffect(() => {
     if (navigator.geolocation) {
@@ -128,22 +136,24 @@ export default function AjukanBansos() {
   async function handleFile(
     e: React.ChangeEvent<HTMLInputElement>,
     set: (v: string) => void,
+    setFile: (f: File | null) => void,
   ) {
     const f = e.target.files?.[0];
     if (!f) return;
-    const validType = ["image/jpeg", "image/jpg"].includes(f.type);
-    const maxSize = 500 * 1024;
+    const validType = ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(f.type);
+    const maxSize = 5 * 1024 * 1024; // 5MB untuk storage
     if (!validType) {
-      setErr("Hanya menerima JPG/JPEG");
+      setErr("Hanya menerima JPG/JPEG/PNG/WebP");
       return;
     }
     if (f.size > maxSize) {
-      setErr("Ukuran file maksimal 500KB");
+      setErr("Ukuran file maksimal 5MB");
       return;
     }
     setErr(null);
     const dataUrl = await readAsDataURL(f);
     set(dataUrl);
+    setFile(f); // Simpan file object untuk upload ke storage
   }
 
   async function onSubmit(e: FormEvent) {
@@ -179,16 +189,38 @@ export default function AjukanBansos() {
       return;
     }
     try {
+      // Upload files to storage bucket
+      if (!ktpFile || !kkFile || !selfieFile || !rumahDepanFile || !rumahDalamFile) {
+        setErr("Semua file harus diupload.");
+        return;
+      }
+
+      console.log('Uploading files to storage bucket...');
+      const uploadResult = await uploadBansosDocuments({
+        ktp: ktpFile,
+        kk: kkFile,
+        rumahDepan: rumahDepanFile,
+        rumahDalam: rumahDalamFile,
+        selfie: selfieFile
+      });
+
+      if (!uploadResult.success) {
+        setErr(`Gagal upload file: ${uploadResult.error}`);
+        return;
+      }
+
+      console.log('Files uploaded successfully:', uploadResult.urls);
+
       const result = await createBansos({
         kategori,
         deskripsi,
         nik: myNik!,
         nama: myName || "Warga",
-        ktp_data_url: ktp,
-        kk_data_url: kk,
-        rumah_depan_data_url: rumahDepan,
-        rumah_dalam_data_url: rumahDalam,
-        selfie_data_url: selfie,
+        ktp_data_url: uploadResult.urls!.ktp_data_url,
+        kk_data_url: uploadResult.urls!.kk_data_url,
+        rumah_depan_data_url: uploadResult.urls!.rumah_depan_data_url,
+        rumah_dalam_data_url: uploadResult.urls!.rumah_dalam_data_url,
+        selfie_data_url: uploadResult.urls!.selfie_data_url,
         location: coords,
       });
       
@@ -290,12 +322,12 @@ export default function AjukanBansos() {
               </div>
               <div>
                 <label className="text-sm">
-                  Upload Foto KTP (JPG/JPEG, maks 500KB)
+                  Upload Foto KTP (JPG/PNG/WebP, maks 5MB)
                 </label>
                 <Input
                   type="file"
-                  accept="image/jpeg,image/jpg"
-                  onChange={(e) => handleFile(e, setKtp)}
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  onChange={(e) => handleFile(e, setKtp, setKtpFile)}
                 />
                 {ktp && (
                   <p className="text-xs text-muted-foreground mt-1">
@@ -305,12 +337,12 @@ export default function AjukanBansos() {
               </div>
               <div>
                 <label className="text-sm">
-                  Upload Foto Kartu Keluarga (JPG/JPEG, maks 500KB)
+                  Upload Foto Kartu Keluarga (JPG/PNG/WebP, maks 5MB)
                 </label>
                 <Input
                   type="file"
-                  accept="image/jpeg,image/jpg"
-                  onChange={(e) => handleFile(e, setKk)}
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  onChange={(e) => handleFile(e, setKk, setKkFile)}
                 />
                 {kk && (
                   <p className="text-xs text-muted-foreground mt-1">
@@ -320,12 +352,12 @@ export default function AjukanBansos() {
               </div>
               <div>
                 <label className="text-sm">
-                  Selfi dengan E-KTP (JPG/JPEG, maks 500KB)
+                  Selfi dengan E-KTP (JPG/PNG/WebP, maks 5MB)
                 </label>
                 <Input
                   type="file"
-                  accept="image/jpeg,image/jpg"
-                  onChange={(e) => handleFile(e, setSelfie)}
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  onChange={(e) => handleFile(e, setSelfie, setSelfieFile)}
                 />
                 {selfie && (
                   <p className="text-xs text-muted-foreground mt-1">
@@ -353,12 +385,12 @@ export default function AjukanBansos() {
               </div>
               <div>
                 <label className="text-sm">
-                  Upload Foto Rumah Tampak Depan (JPG/JPEG, maks 500KB)
+                  Upload Foto Rumah Tampak Depan (JPG/PNG/WebP, maks 5MB)
                 </label>
                 <Input
                   type="file"
-                  accept="image/jpeg,image/jpg"
-                  onChange={(e) => handleFile(e, setRumahDepan)}
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  onChange={(e) => handleFile(e, setRumahDepan, setRumahDepanFile)}
                 />
                 {rumahDepan && (
                   <p className="text-xs text-muted-foreground mt-1">
@@ -368,12 +400,12 @@ export default function AjukanBansos() {
               </div>
               <div>
                 <label className="text-sm">
-                  Upload Foto Rumah Tampak Dalam (JPG/JPEG, maks 500KB)
+                  Upload Foto Rumah Tampak Dalam (JPG/PNG/WebP, maks 5MB)
                 </label>
                 <Input
                   type="file"
-                  accept="image/jpeg,image/jpg"
-                  onChange={(e) => handleFile(e, setRumahDalam)}
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  onChange={(e) => handleFile(e, setRumahDalam, setRumahDalamFile)}
                 />
                 {rumahDalam && (
                   <p className="text-xs text-muted-foreground mt-1">
