@@ -103,9 +103,20 @@ export default function KelolaSanggahan() {
 
       // Jika sanggahan diterima, ubah status bansos target menjadi ditolak
       if (action === "diterima") {
+        console.log('Sanggahan diterima, mencari bansos target dengan NIK:', sanggahanItem.target_nik);
         const targetBansos = await getBansosByNik(sanggahanItem.target_nik);
+        console.log('Target bansos ditemukan:', targetBansos);
+        
         if (targetBansos.length > 0) {
-          await updateBansosStatus(sanggahanItem.target_nik, "ditolak", "Ditolak berdasarkan sanggahan yang diterima");
+          // Update semua bansos aplikasi target yang masih aktif (diterima/diproses)
+          for (const bansos of targetBansos) {
+            console.log(`Checking bansos ${bansos.id} with status: ${bansos.status}`);
+            if (bansos.status === "diterima" || bansos.status === "diproses") {
+              console.log(`Updating bansos ${bansos.id} to ditolak`);
+              const success = await updateBansosStatus(bansos.id, "ditolak", "Ditolak berdasarkan sanggahan yang diterima");
+              console.log('Update result:', success);
+            }
+          }
           
           // Kirim notifikasi ke target warga
           addNotification(
@@ -124,7 +135,12 @@ export default function KelolaSanggahan() {
 
       addNotification(sanggahanItem.pengaju_nik, message);
 
-      refresh();
+      // Refresh data sanggahan
+      await refresh();
+      
+      // Trigger refresh untuk halaman KelolaBansos jika ada
+      window.dispatchEvent(new CustomEvent('bansosStatusUpdated'));
+      
       setShowResponseDialog(false);
       setSelectedSanggahan(null);
       setAdminResponse("");

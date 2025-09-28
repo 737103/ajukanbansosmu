@@ -56,6 +56,17 @@ export default function KelolaBansos() {
 
   useEffect(() => {
     refresh();
+    
+    // Listen for bansos status updates from other pages
+    const handleBansosUpdate = () => {
+      refresh();
+    };
+    
+    window.addEventListener('bansosStatusUpdated', handleBansosUpdate);
+    
+    return () => {
+      window.removeEventListener('bansosStatusUpdated', handleBansosUpdate);
+    };
   }, []);
 
   async function onApprove(id: string) {
