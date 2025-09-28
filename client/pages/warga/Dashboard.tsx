@@ -6,42 +6,58 @@ import { Badge } from "@/components/ui/badge";
 import { getSession, getWargaByNik } from "@/lib/auth";
 import { listNotificationsByNik, markAllRead } from "@/lib/notifications";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 
 export default function WargaDashboard() {
   const session = getSession();
   const nik = session?.role === "warga" ? session.id : null;
-  const [notifs, setNotifs] = useState(nik ? listNotificationsByNik(nik) : []);
+  const [notifs, setNotifs] = useState<any[]>([]);
+  const [wargaData, setWargaData] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  // Get warga data
-  const wargaData = useMemo(() => {
-    if (!nik) return null;
-    return getWargaByNik(nik);
-  }, [nik]);
-
-  // Refresh notifikasi setiap kali komponen dimount
+  // Load data saat komponen dimount
   useEffect(() => {
-    if (nik) {
-      setNotifs(listNotificationsByNik(nik));
+    async function loadData() {
+      if (!nik) {
+        setIsLoading(false);
+        return;
+      }
+      
+      try {
+        const [warga, notifications] = await Promise.all([
+          getWargaByNik(nik),
+          listNotificationsByNik(nik)
+        ]);
+        
+        setWargaData(warga);
+        setNotifs(notifications);
+      } catch (error) {
+        console.error('Error loading dashboard data:', error);
+      } finally {
+        setIsLoading(false);
+      }
     }
+    
+    loadData();
   }, [nik]);
 
   // Refresh notifikasi setiap 5 detik untuk real-time updates
   useEffect(() => {
     if (!nik) return;
 
-    const interval = setInterval(() => {
-      const newNotifs = listNotificationsByNik(nik);
-      setNotifs(prevNotifs => {
-        // Cek apakah ada notifikasi baru
-        const newUnreadCount = newNotifs.filter(n => !n.read).length;
-        const prevUnreadCount = prevNotifs.filter(n => !n.read).length;
-        
-        if (newUnreadCount > prevUnreadCount) {
-          // Ada notifikasi baru, tampilkan toast
-          const latestNotif = newNotifs.find(n => !n.read);
-          if (latestNotif) {
+    const interval = setInterval(async () => {
+      try {
+        const newNotifs = await listNotificationsByNik(nik);
+        setNotifs(prevNotifs => {
+          // Cek apakah ada notifikasi baru
+          const newUnreadCount = newNotifs.filter(n => !n.read).length;
+          const prevUnreadCount = prevNotifs.filter(n => !n.read).length;
+          
+          if (newUnreadCount > prevUnreadCount) {
+            // Ada notifikasi baru, tampilkan toast
+            const latestNotif = newNotifs.find(n => !n.read);
+            if (latestNotif) {
             toast({
               title: "🔔 Notifikasi Baru",
               description: latestNotif.message,
@@ -50,26 +66,44 @@ export default function WargaDashboard() {
           }
         }
         
-        return newNotifs;
-      });
+          return newNotifs;
+        });
+      } catch (error) {
+        console.error('Error refreshing notifications:', error);
+      }
     }, 5000);
 
     return () => clearInterval(interval);
   }, [nik, toast]);
 
-  const handleMarkAllRead = () => {
+  const handleMarkAllRead = async () => {
     if (nik) {
-      markAllRead(nik);
-      setNotifs(listNotificationsByNik(nik));
-      toast({
-        title: "✅ Notifikasi",
-        description: "Semua notifikasi telah ditandai sebagai dibaca",
-        duration: 3000,
-      });
+      try {
+        await markAllRead(nik);
+        const notifications = await listNotificationsByNik(nik);
+        setNotifs(notifications);
+        toast({
+          title: "✅ Notifikasi",
+          description: "Semua notifikasi telah ditandai sebagai dibaca",
+          duration: 3000,
+        });
+      } catch (error) {
+        console.error('Error marking notifications as read:', error);
+      }
     }
   };
 
   const unreadCount = notifs.filter(n => !n.read).length;
+
+  if (isLoading) {
+    return (
+      <AppLayout>
+        <div className="text-center py-8">
+          <p className="text-muted-foreground">Memuat dashboard...</p>
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>

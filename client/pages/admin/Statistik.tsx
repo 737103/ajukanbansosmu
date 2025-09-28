@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { listAllWarga } from "@/lib/auth";
 import { listAllBansos } from "@/lib/data";
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -19,96 +19,136 @@ import {
 } from "recharts";
 
 function useWargaStats() {
-  const warga = listAllWarga();
+  const [warga, setWarga] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadWarga() {
+      try {
+        const data = await listAllWarga();
+        setWarga(data);
+      } catch (error) {
+        console.error('Error loading warga data:', error);
+        setWarga([]);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadWarga();
+  }, []);
+
   const total = warga.length;
   const pending = warga.filter((w) => w.status === "pending").length;
   const approved = warga.filter((w) => w.status === "approved").length;
-  const byDay = useMemo(() => {
-    const days = Array.from({ length: 7 }).map((_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (6 - i));
-      const key = d.toISOString().slice(0, 10);
-      return {
-        key,
-        label: d.toLocaleDateString(undefined, {
-          day: "2-digit",
-          month: "2-digit",
-        }),
-        count: 0,
-      };
-    });
-    const map = new Map(days.map((d) => [d.key, d]));
-    for (const u of warga) {
-      const k = new Date(u.createdAt).toISOString().slice(0, 10);
-      if (map.has(k)) map.get(k)!.count += 1;
-    }
-    return days.map((d) => ({ label: d.label, count: d.count }));
-  }, [warga]);
-  return { total, pending, approved, byDay };
+  
+  const byDay = Array.from({ length: 7 }).map((_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const key = d.toISOString().slice(0, 10);
+    const count = warga.filter(u => {
+      const k = new Date(u.created_at).toISOString().slice(0, 10);
+      return k === key;
+    }).length;
+    return {
+      label: d.toLocaleDateString(undefined, {
+        day: "2-digit",
+        month: "2-digit",
+      }),
+      count,
+    };
+  });
+
+  return { total, pending, approved, byDay, isLoading };
 }
 
 function useBansosStats() {
-  const bansos = listAllBansos();
+  const [bansos, setBansos] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadBansos() {
+      try {
+        const data = await listAllBansos();
+        setBansos(data);
+      } catch (error) {
+        console.error('Error loading bansos data:', error);
+        setBansos([]);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadBansos();
+  }, []);
+
+  const total = bansos.length;
+  const diterima = bansos.filter((b) => b.status === "diterima").length;
+  const ditolak = bansos.filter((b) => b.status === "ditolak").length;
+  const diproses = bansos.filter((b) => b.status === "diproses").length;
+  const diajukan = bansos.filter((b) => b.status === "diajukan").length;
   
-  const stats = useMemo(() => {
-    const total = bansos.length;
-    const diterima = bansos.filter((b) => b.status === "diterima").length;
-    const ditolak = bansos.filter((b) => b.status === "ditolak").length;
-    const diproses = bansos.filter((b) => b.status === "diproses").length;
-    const diajukan = bansos.filter((b) => b.status === "diajukan").length;
-    
-    // Kategori bansos
-    const pkh = bansos.filter((b) => b.kategori.toLowerCase().includes("pkh")).length;
-    const bnpt = bansos.filter((b) => b.kategori.toLowerCase().includes("bnpt")).length;
-    const kis = bansos.filter((b) => b.kategori.toLowerCase().includes("kis")).length;
-    const nonBansos = bansos.filter((b) => 
-      !b.kategori.toLowerCase().includes("pkh") && 
-      !b.kategori.toLowerCase().includes("bnpt") && 
-      !b.kategori.toLowerCase().includes("kis")
-    ).length;
-    
-    return {
-      total,
-      diterima,
-      ditolak,
-      diproses,
-      diajukan,
-      pkh,
-      bnpt,
-      kis,
-      nonBansos,
-    };
-  }, [bansos]);
+  // Kategori bansos
+  const pkh = bansos.filter((b) => b.kategori.toLowerCase().includes("pkh")).length;
+  const bnpt = bansos.filter((b) => b.kategori.toLowerCase().includes("bnpt")).length;
+  const kis = bansos.filter((b) => b.kategori.toLowerCase().includes("kis")).length;
+  const nonBansos = bansos.filter((b) => 
+    !b.kategori.toLowerCase().includes("pkh") && 
+    !b.kategori.toLowerCase().includes("bnpt") && 
+    !b.kategori.toLowerCase().includes("kis")
+  ).length;
   
-  return stats;
+  return {
+    total,
+    diterima,
+    ditolak,
+    diproses,
+    diajukan,
+    pkh,
+    bnpt,
+    kis,
+    nonBansos,
+    isLoading,
+  };
 }
 
 function useSanggahanStats() {
-  // Import data sanggahan dari localStorage
-  const sanggahan = useMemo(() => {
-    const raw = localStorage.getItem("ubs_sanggahan");
-    return raw ? JSON.parse(raw) : [];
+  const [sanggahan, setSanggahan] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadSanggahan() {
+      try {
+        // Import data sanggahan dari Supabase
+        const { listAllSanggahan } = await import("@/lib/data");
+        const data = await listAllSanggahan();
+        setSanggahan(data);
+      } catch (error) {
+        console.error('Error loading sanggahan data:', error);
+        setSanggahan([]);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadSanggahan();
   }, []);
   
-  const stats = useMemo(() => {
-    const total = sanggahan.length;
-    const diriSendiri = sanggahan.filter((s) => s.pengajuNik === s.targetNik).length;
-    const wargaLain = sanggahan.filter((s) => s.pengajuNik !== s.targetNik).length;
-    
-    return {
-      total,
-      diriSendiri,
-      wargaLain,
-    };
-  }, [sanggahan]);
+  const total = sanggahan.length;
+  const diriSendiri = sanggahan.filter((s) => s.pengaju_nik === s.target_nik).length;
+  const wargaLain = sanggahan.filter((s) => s.pengaju_nik !== s.target_nik).length;
   
-  return stats;
+  return {
+    total,
+    diriSendiri,
+    wargaLain,
+    isLoading,
+  };
 }
 
 export default function Statistik() {
-  const { total, pending, approved, byDay } = useWargaStats();
+  const { total, pending, approved, byDay, isLoading: wargaLoading } = useWargaStats();
   const bansosStats = useBansosStats();
   const sanggahanStats = useSanggahanStats();
+  
+  const isLoading = wargaLoading || bansosStats.isLoading || sanggahanStats.isLoading;
 
   // Data untuk chart kategori bansos
   const kategoriData = [
@@ -125,6 +165,26 @@ export default function Statistik() {
     { name: "Diproses", value: bansosStats.diproses, color: "#F59E0B" },
     { name: "Diajukan", value: bansosStats.diajukan, color: "#6B7280" },
   ];
+
+  if (isLoading) {
+    return (
+      <AppLayout>
+        <div className="mb-4">
+          <Link to="/admin">
+            <Button
+              size="sm"
+              className="bg-amber-500 text-white hover:bg-amber-500/90"
+            >
+              ← Kembali ke Dasbor
+            </Button>
+          </Link>
+        </div>
+        <div className="text-center py-8">
+          <p className="text-muted-foreground">Memuat data statistik...</p>
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>

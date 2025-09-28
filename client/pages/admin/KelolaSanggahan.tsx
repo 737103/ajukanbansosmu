@@ -20,22 +20,34 @@ import {
 } from "@/lib/data";
 import { addNotification } from "@/lib/notifications";
 import { getWargaByNik } from "@/lib/auth";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function KelolaSanggahan() {
-  const [refreshKey, setRefreshKey] = useState(0);
   const [selectedSanggahan, setSelectedSanggahan] = useState<string | null>(null);
   const [adminResponse, setAdminResponse] = useState("");
   const [showResponseDialog, setShowResponseDialog] = useState(false);
   const [pendingAction, setPendingAction] = useState<"diterima" | "ditolak" | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [sanggahanToDelete, setSanggahanToDelete] = useState<string | null>(null);
+  const [sanggahan, setSanggahan] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const sanggahan = useMemo(() => listAllSanggahan(), [refreshKey]);
-
-  function refresh() {
-    setRefreshKey((k) => k + 1);
+  async function refresh() {
+    setIsLoading(true);
+    try {
+      const data = await listAllSanggahan();
+      setSanggahan(data);
+    } catch (error) {
+      console.error('Error loading sanggahan data:', error);
+      setSanggahan([]);
+    } finally {
+      setIsLoading(false);
+    }
   }
+
+  useEffect(() => {
+    refresh();
+  }, []);
 
   function handleAction(id: string, action: "diterima" | "ditolak" | "diproses") {
     if (action === "ditolak") {

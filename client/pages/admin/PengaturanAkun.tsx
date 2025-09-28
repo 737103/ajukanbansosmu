@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { updateAdminCredentials, listApprovedWarga, adminResetPassword } from "@/lib/auth";
-import { FormEvent, useState, useMemo } from "react";
+import { FormEvent, useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
 export default function PengaturanAkun() {
@@ -13,35 +13,61 @@ export default function PengaturanAkun() {
   const [saved, setSaved] = useState<string | null>(null);
   const [searchNik, setSearchNik] = useState("");
   const [resetMessage, setResetMessage] = useState<string | null>(null);
+  const [approvedWarga, setApprovedWarga] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const approvedWarga = useMemo(() => listApprovedWarga(), []);
-  const filteredWarga = useMemo(() => {
-    if (!searchNik.trim()) return approvedWarga;
-    return approvedWarga.filter(w => 
-      w.nik.includes(searchNik) || 
-      w.nama.toLowerCase().includes(searchNik.toLowerCase())
-    );
-  }, [approvedWarga, searchNik]);
+  const filteredWarga = approvedWarga.filter(w => {
+    if (!searchNik.trim()) return true;
+    return w.nik.includes(searchNik) || 
+           w.nama.toLowerCase().includes(searchNik.toLowerCase());
+  });
 
-  function onSubmit(e: FormEvent) {
+  useEffect(() => {
+    async function loadApprovedWarga() {
+      try {
+        const data = await listApprovedWarga();
+        setApprovedWarga(data);
+      } catch (error) {
+        console.error('Error loading approved warga:', error);
+        setApprovedWarga([]);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadApprovedWarga();
+  }, []);
+
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    updateAdminCredentials({
-      username: username || undefined,
-      password: password || undefined,
-    });
-    setSaved("Perubahan tersimpan");
-    setTimeout(() => setSaved(null), 2000);
-    setUsername("");
-    setPassword("");
+    try {
+      await updateAdminCredentials({
+        username: username || undefined,
+        password: password || undefined,
+      });
+      setSaved("Perubahan tersimpan");
+      setTimeout(() => setSaved(null), 2000);
+      setUsername("");
+      setPassword("");
+    } catch (error) {
+      console.error('Error updating admin credentials:', error);
+      setSaved("Gagal menyimpan perubahan");
+      setTimeout(() => setSaved(null), 2000);
+    }
   }
 
-  function handleResetPassword(nik: string, nama: string) {
-    const newPassword = adminResetPassword(nik);
-    if (newPassword) {
-      setResetMessage(`Password untuk ${nama} (${nik}) telah direset ke: ${newPassword}`);
-      setTimeout(() => setResetMessage(null), 5000);
-    } else {
-      setResetMessage("Gagal mereset password. Warga tidak ditemukan.");
+  async function handleResetPassword(nik: string, nama: string) {
+    try {
+      const newPassword = await adminResetPassword(nik);
+      if (newPassword) {
+        setResetMessage(`Password untuk ${nama} (${nik}) telah direset ke: ${newPassword}`);
+        setTimeout(() => setResetMessage(null), 5000);
+      } else {
+        setResetMessage("Gagal mereset password. Warga tidak ditemukan.");
+        setTimeout(() => setResetMessage(null), 3000);
+      }
+    } catch (error) {
+      console.error('Error resetting password:', error);
+      setResetMessage("Gagal mereset password. Terjadi kesalahan.");
       setTimeout(() => setResetMessage(null), 3000);
     }
   }
@@ -123,7 +149,11 @@ export default function PengaturanAkun() {
                 )}
 
                 <div className="space-y-2 max-h-96 overflow-y-auto">
-                  {filteredWarga.length === 0 ? (
+                  {isLoading ? (
+                    <p className="text-sm text-muted-foreground text-center py-4">
+                      Memuat data warga...
+                    </p>
+                  ) : filteredWarga.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-4">
                       {searchNik ? "Tidak ada warga yang cocok dengan pencarian" : "Tidak ada warga yang sudah diverifikasi"}
                     </p>

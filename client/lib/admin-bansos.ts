@@ -1,40 +1,70 @@
+import { supabase } from './supabase'
 import { BansosApplication, BansosStatus } from "./data";
 
-const KEY = "ubs_bansos";
+export async function adminApproveBansos(id: string): Promise<BansosApplication | null> {
+  try {
+    const { data, error } = await supabase
+      .from('bansos_applications')
+      .update({ 
+        status: 'diterima',
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', id)
+      .select()
+      .single();
 
-function read(): BansosApplication[] {
-  const raw = localStorage.getItem(KEY);
-  return raw ? (JSON.parse(raw) as BansosApplication[]) : [];
-}
-function write(items: BansosApplication[]) {
-  localStorage.setItem(KEY, JSON.stringify(items));
-}
+    if (error) {
+      console.error('Error approving bansos:', error);
+      return null;
+    }
 
-export function adminApproveBansos(id: string) {
-  const items = read();
-  const idx = items.findIndex((i) => i.id === id);
-  if (idx >= 0) {
-    items[idx].status = "diterima";
-    write(items);
-    return items[idx];
+    return data;
+  } catch (error) {
+    console.error('Error approving bansos:', error);
+    return null;
   }
-  return null;
 }
 
-export function adminRejectBansos(id: string, reason: string) {
-  const items = read();
-  const idx = items.findIndex((i) => i.id === id);
-  if (idx >= 0) {
-    (items[idx] as any).rejectReason = reason;
-    items[idx].status = "ditolak" as BansosStatus;
-    write(items);
-    return items[idx];
+export async function adminRejectBansos(id: string, reason: string): Promise<BansosApplication | null> {
+  try {
+    const { data, error } = await supabase
+      .from('bansos_applications')
+      .update({ 
+        status: 'ditolak',
+        reject_reason: reason,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error rejecting bansos:', error);
+      return null;
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Error rejecting bansos:', error);
+    return null;
   }
-  return null;
 }
 
-export function adminDeleteBansos(id: string) {
-  const items = read();
-  const next = items.filter((i) => i.id !== id);
-  write(next);
+export async function adminDeleteBansos(id: string): Promise<boolean> {
+  try {
+    const { error } = await supabase
+      .from('bansos_applications')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Error deleting bansos:', error);
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.error('Error deleting bansos:', error);
+    return false;
+  }
 }

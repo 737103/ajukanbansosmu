@@ -74,11 +74,29 @@ export default function AjukanBansos() {
     }
   }, [myNik]);
 
-  const [refreshKey, setRefreshKey] = useState(0);
-  const apps = useMemo(
-    () => (myNik ? listBansosByNik(myNik) : []),
-    [myNik, refreshKey],
-  );
+  const [apps, setApps] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadBansos() {
+      if (!myNik) {
+        setIsLoading(false);
+        return;
+      }
+      
+      try {
+        const data = await listBansosByNik(myNik);
+        setApps(data);
+      } catch (error) {
+        console.error('Error loading bansos:', error);
+        setApps([]);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    
+    loadBansos();
+  }, [myNik]);
 
   if (!session || session.role !== "warga") {
     return (
@@ -171,12 +189,25 @@ export default function AjukanBansos() {
     setSelfie("");
     setRumahDepan("");
     setRumahDalam("");
-    setRefreshKey((k) => k + 1);
+    
+    // Reload data
+    try {
+      const data = await listBansosByNik(myNik!);
+      setApps(data);
+    } catch (error) {
+      console.error('Error reloading bansos data:', error);
+    }
   }
 
-  function handleDelete(id: string) {
-    deleteBansos(id, myNik!);
-    setRefreshKey((k) => k + 1);
+  async function handleDelete(id: string) {
+    try {
+      await deleteBansos(id, myNik!);
+      // Reload data
+      const data = await listBansosByNik(myNik!);
+      setApps(data);
+    } catch (error) {
+      console.error('Error deleting bansos:', error);
+    }
   }
 
   return (

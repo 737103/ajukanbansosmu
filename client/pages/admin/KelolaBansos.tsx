@@ -51,36 +51,50 @@ export default function KelolaBansos() {
     refresh();
   }, []);
 
-  function onApprove(id: string) {
-    const app = adminApproveBansos(id);
-    if (app) {
-      addNotification(
-        app.nik,
-        `🎉 Selamat! Pengajuan bansos (${app.kategori}) Anda telah DITERIMA oleh admin. Silakan tunggu informasi lebih lanjut.`,
-      );
-      refresh();
-      alert(`✅ Pengajuan bansos dari ${app.nama} (${app.nik}) telah diterima. Notifikasi telah dikirim ke warga.`);
+  async function onApprove(id: string) {
+    try {
+      const app = await adminApproveBansos(id);
+      if (app) {
+        addNotification(
+          app.nik,
+          `🎉 Selamat! Pengajuan bansos (${app.kategori}) Anda telah DITERIMA oleh admin. Silakan tunggu informasi lebih lanjut.`,
+        );
+        await refresh();
+        alert(`✅ Pengajuan bansos dari ${app.nama} (${app.nik}) telah diterima. Notifikasi telah dikirim ke warga.`);
+      }
+    } catch (error) {
+      console.error('Error approving bansos:', error);
     }
   }
 
-  function onReject(id: string) {
+  async function onReject(id: string) {
     const reason = window.prompt("Alasan penolakan:") || "";
     if (!reason.trim()) return;
-    const app = adminRejectBansos(id, reason.trim());
-    if (app) {
-      addNotification(
-        app.nik,
-        `❌ Maaf, pengajuan bansos (${app.kategori}) Anda telah DITOLAK. Alasan: ${reason.trim()}. Silakan ajukan kembali dengan melengkapi persyaratan yang kurang.`,
-      );
-      refresh();
-      alert(`❌ Pengajuan bansos dari ${app.nama} (${app.nik}) telah ditolak. Notifikasi telah dikirim ke warga.`);
+    
+    try {
+      const app = await adminRejectBansos(id, reason.trim());
+      if (app) {
+        addNotification(
+          app.nik,
+          `❌ Maaf, pengajuan bansos (${app.kategori}) Anda telah DITOLAK. Alasan: ${reason.trim()}. Silakan ajukan kembali dengan melengkapi persyaratan yang kurang.`,
+        );
+        await refresh();
+        alert(`❌ Pengajuan bansos dari ${app.nama} (${app.nik}) telah ditolak. Notifikasi telah dikirim ke warga.`);
+      }
+    } catch (error) {
+      console.error('Error rejecting bansos:', error);
     }
   }
 
-  function onDelete(id: string) {
+  async function onDelete(id: string) {
     if (!confirm("Hapus pengajuan ini?")) return;
-    adminDeleteBansos(id);
-    refresh();
+    
+    try {
+      await adminDeleteBansos(id);
+      await refresh();
+    } catch (error) {
+      console.error('Error deleting bansos:', error);
+    }
   }
 
   return (
@@ -116,13 +130,18 @@ export default function KelolaBansos() {
           )}
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            {apps.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                {searchTerm ? `Tidak ditemukan pengajuan yang sesuai dengan "${searchTerm}".` : "Belum ada pengajuan."}
-              </p>
-            )}
-            {apps.map((a) => (
+          {isLoading ? (
+            <div className="text-center py-8">
+              <p className="text-muted-foreground">Memuat data pengajuan bansos...</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {apps.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  {searchTerm ? `Tidak ditemukan pengajuan yang sesuai dengan "${searchTerm}".` : "Belum ada pengajuan."}
+                </p>
+              )}
+              {apps.map((a) => (
               <div key={a.id} className="rounded-lg border p-4 bg-white shadow-sm">
                 {/* Header dengan data warga */}
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
@@ -335,7 +354,8 @@ export default function KelolaBansos() {
                 </div>
               </div>
             ))}
-          </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </AppLayout>

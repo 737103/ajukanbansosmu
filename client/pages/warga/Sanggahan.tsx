@@ -18,7 +18,7 @@ import {
   listSanggahanByPengaju,
   listBansosByNik,
 } from "@/lib/data";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 function readAsDataURL(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -35,14 +35,31 @@ export default function Sanggahan() {
   const [mode, setMode] = useState<"self" | "other">("self");
   const [targetNik, setTargetNik] = useState("");
   const [alasan, setAlasan] = useState("");
-  const [refreshKey, setRefreshKey] = useState(0);
   const [bukti, setBukti] = useState<string>("");
   const [err, setErr] = useState<string | null>(null);
+  const [items, setItems] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const items = useMemo(
-    () => (myNik ? listSanggahanByPengaju(myNik) : []),
-    [myNik, refreshKey],
-  );
+  useEffect(() => {
+    async function loadSanggahan() {
+      if (!myNik) {
+        setIsLoading(false);
+        return;
+      }
+      
+      try {
+        const data = await listSanggahanByPengaju(myNik);
+        setItems(data);
+      } catch (error) {
+        console.error('Error loading sanggahan:', error);
+        setItems([]);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    
+    loadSanggahan();
+  }, [myNik]);
 
   if (!session || session.role !== "warga") {
     return (
@@ -75,76 +92,89 @@ export default function Sanggahan() {
     setBukti(dataUrl);
   }
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    // Blokir pengajuan sanggahan jika ajuan bansos milik warga berstatus ditolak
-    if (myNik) {
-      const myBansos = listBansosByNik(myNik);
-      if (myBansos.some(b => b.status === "ditolak")) {
-        setErr(
-          "⛔ Tidak dapat membuat sanggahan. Ajuan bansos Anda berstatus ditolak. Tunggu hingga admin menghapus ajuan di menu Kelola Bansos."
-        );
-        return;
-      }
-    }
-    const tgt = mode === "self" ? myNik! : targetNik.trim();
-    
-    // Validasi NIK untuk sanggahan warga lain
-    if (mode === "other") {
-      if (!/^\d{16}$/.test(tgt)) {
-        setErr("❌ NIK harus 16 digit angka");
-        return;
-      }
-      
-      const warga = listAllWarga().find(u => u.nik === tgt);
-      if (!warga) {
-        setErr("❌ NIK tidak ditemukan dalam sistem. Pastikan warga sudah terdaftar.");
-        return;
-      }
-      
-      if (warga.status !== "approved") {
-        setErr(`❌ Warga dengan NIK ${tgt} belum diverifikasi oleh admin. Status: ${warga.status}`);
-        return;
-      }
-    }
-    
-    // Validasi field wajib
-    if (!alasan.trim()) {
-      setErr("❌ Alasan sanggahan harus diisi");
-      return;
-    }
-    
-    if (!bukti) {
-      setErr("❌ Bukti sanggahan harus diunggah");
-      return;
-    }
-    
-    setErr(null);
     
     try {
-      createSanggahan({
-        pengajuNik: myNik!,
-        targetNik: tgt,
+      // Blokir pengajuan sanggahan jika ajuan bansos milik warga berstatus ditolak
+      if (myNik) {
+        const myBansos = await listBansosByNik(myNik);
+        if (myBansos.some(b => b.status === "ditolak")) {
+          setErr(
+            "⛔ Tidak dapat membuat sanggahan. Ajuan bansos Anda berstatus ditolak. Tunggu hingga admin menghapus ajuan di menu Kelola Bansos."
+          );
+          return;
+        }
+      }
+      
+      const tgt = mode === "self" ? myNik! : targetNik.trim();
+      
+      // Validasi NIK untuk sanggahan warga lain
+      if (mode === "other") {
+        if (!/^\d{16}$/.test(tgt)) {
+          setErr("❌ NIK harus 16 digit angka");
+          return;
+        }
+        
+        const allWarga = await listAllWarga();
+        const warga = allWarga.find(u => u.nik === tgt);
+        if (!warga) {
+          setErr("❌ NIK tidak ditemukan dalam sistem. Pastikan warga sudah terdaftar.");
+          return;
+        }
+        
+        if (warga.status !== "approved") {
+          setErr(`❌ Warga dengan NIK ${tgt} belum diverifikasi oleh admin. Status: ${warga.status}`);
+          return;
+        }
+      }
+      
+      // Validasi field wajib
+      if (!alasan.trim()) {
+        setErr("❌ Alasan sanggahan harus diisi");
+        return;
+      }
+      
+      if (!bukti) {
+        setErr("❌ Bukti sanggahan harus diunggah");
+        return;
+      }
+      
+      setErr(null);
+      
+      await createSanggahan({
+        pengaju_nik: myNik!,
+        target_nik: tgt,
         alasan,
-        buktiDataUrl: bukti,
+        bukti_data_url: bukti,
       });
       
       // Reset form
       setTargetNik("");
       setAlasan("");
       setBukti("");
-      setRefreshKey((k) => k + 1);
+      
+      // Reload data
+      const data = await listSanggahanByPengaju(myNik!);
+      setItems(data);
       
       // Success feedback
       alert("✅ Sanggahan berhasil dikirim!");
     } catch (error) {
+      console.error('Error creating sanggahan:', error);
       setErr("❌ Gagal mengirim sanggahan. Silakan coba lagi.");
     }
   }
 
-  function handleDelete(id: string) {
-    deleteSanggahan(id, myNik!);
-    setRefreshKey((k) => k + 1);
+  async function handleDelete(id: string) {
+    try {
+      await deleteSanggahan(id, myNik!);
+      // Reload data
+      const data = await listSanggahanByPengaju(myNik!);
+      setItems(data);
+    } catch (error) {
+      console.error('Error deleting sanggahan:', error);
+    }
   }
 
   function getStatusBadge(status?: string) {
@@ -268,12 +298,16 @@ export default function Sanggahan() {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {items.length === 0 && (
+              {isLoading ? (
+                <p className="text-sm text-muted-foreground">
+                  Memuat data sanggahan...
+                </p>
+              ) : items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   Belum ada sanggahan.
                 </p>
-              )}
-              {items.map((s) => (
+              ) : (
+                items.map((s) => (
                 <div key={s.id} className={`rounded-lg border p-4 ${
                   s.status === "diterima" ? "bg-green-50 border-green-200" :
                   s.status === "ditolak" ? "bg-red-50 border-red-200" :
@@ -385,7 +419,8 @@ export default function Sanggahan() {
                     )}
                   </div>
                 </div>
-              ))}
+                ))
+              )}
             </div>
           </CardContent>
         </Card>
