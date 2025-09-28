@@ -29,6 +29,10 @@ function readAsDataURL(file: File): Promise<string> {
   });
 }
 
+function handleImageError(e: React.SyntheticEvent<HTMLImageElement, Event>) {
+  e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2Y3ZjdmNyIvPjx0ZXh0IHg9IjUwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+SW1hZ2UgRXJyb3I8L3RleHQ+PC9zdmc+';
+}
+
 export default function Sanggahan() {
   const session = getSession();
   const myNik = session?.role === "warga" ? session.id : null;
@@ -319,14 +323,14 @@ export default function Sanggahan() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
                         <h3 className="font-medium text-gray-900">
-                          Target NIK: {s.targetNik}
+                          Target NIK: {s.target_nik}
                         </h3>
                         {getStatusBadge(s.status)}
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
-                        <p><span className="font-medium">Tanggal Sanggahan:</span> {new Date(s.createdAt).toLocaleString()}</p>
-                        {s.adminActionAt && (
-                          <p><span className="font-medium">Ditangani Admin:</span> {new Date(s.adminActionAt).toLocaleString()}</p>
+                        <p><span className="font-medium">Tanggal Sanggahan:</span> {new Date(s.created_at).toLocaleString()}</p>
+                        {s.admin_action_at && (
+                          <p><span className="font-medium">Ditangani Admin:</span> {new Date(s.admin_action_at).toLocaleString()}</p>
                         )}
                       </div>
                     </div>
@@ -340,7 +344,7 @@ export default function Sanggahan() {
                   </div>
 
                   {/* Respons Admin */}
-                  {s.adminResponse && (
+                  {s.admin_response && (
                     <div className={`mb-3 p-3 rounded border ${
                       s.status === "diterima" ? "bg-green-100 border-green-300" :
                       s.status === "ditolak" ? "bg-red-100 border-red-300" :
@@ -351,22 +355,23 @@ export default function Sanggahan() {
                         s.status === "ditolak" ? "text-red-800" :
                         "text-blue-800"
                       }`}>
-                        <span className="font-medium">Respons Admin:</span> {s.adminResponse}
+                        <span className="font-medium">Respons Admin:</span> {s.admin_response}
                       </p>
                     </div>
                   )}
 
                   {/* Bukti Sanggahan */}
-                  {s.buktiDataUrl && (
+                  {s.bukti_data_url && (
                     <div className="mb-3">
                       <h4 className="text-sm font-medium text-gray-900 mb-2">Bukti Sanggahan</h4>
                       <Dialog>
                         <DialogTrigger asChild>
                           <div className="cursor-pointer group">
                             <img
-                              src={s.buktiDataUrl}
+                              src={s.bukti_data_url}
                               alt="Bukti"
                               className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                              onError={handleImageError}
                             />
                             <p className="text-xs text-muted-foreground mt-1 text-center">
                               📎 Bukti sanggahan (klik untuk melihat full size)
@@ -375,12 +380,13 @@ export default function Sanggahan() {
                         </DialogTrigger>
                         <DialogContent className="max-w-4xl">
                           <DialogHeader>
-                            <DialogTitle>Bukti Sanggahan - Target: {s.targetNik}</DialogTitle>
+                            <DialogTitle>Bukti Sanggahan - Target: {s.target_nik}</DialogTitle>
                           </DialogHeader>
                           <img
-                            src={s.buktiDataUrl}
+                            src={s.bukti_data_url}
                             alt="Bukti sanggahan"
                             className="w-full h-auto rounded"
+                            onError={handleImageError}
                           />
                         </DialogContent>
                       </Dialog>

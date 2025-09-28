@@ -22,6 +22,21 @@ import { addNotification } from "@/lib/notifications";
 import { getWargaByNik } from "@/lib/auth";
 import { useEffect, useState } from "react";
 
+// Helper function to get warga name by NIK
+async function getWargaName(nik: string): Promise<string> {
+  try {
+    const warga = await getWargaByNik(nik);
+    return warga?.nama || nik;
+  } catch (error) {
+    console.error('Error fetching warga name:', error);
+    return nik;
+  }
+}
+
+function handleImageError(e: React.SyntheticEvent<HTMLImageElement, Event>) {
+  e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2Y3ZjdmNyIvPjx0ZXh0IHg9IjUwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+SW1hZ2UgRXJyb3I8L3RleHQ+PC9zdmc+';
+}
+
 export default function KelolaSanggahan() {
   const [selectedSanggahan, setSelectedSanggahan] = useState<string | null>(null);
   const [adminResponse, setAdminResponse] = useState("");
@@ -31,12 +46,33 @@ export default function KelolaSanggahan() {
   const [sanggahanToDelete, setSanggahanToDelete] = useState<string | null>(null);
   const [sanggahan, setSanggahan] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [wargaNames, setWargaNames] = useState<Record<string, string>>({});
 
   async function refresh() {
     setIsLoading(true);
     try {
       const data = await listAllSanggahan();
       setSanggahan(data);
+      
+      // Load warga names for all unique NIKs
+      const uniqueNiks = new Set<string>();
+      data.forEach(s => {
+        uniqueNiks.add(s.pengaju_nik);
+        uniqueNiks.add(s.target_nik);
+      });
+      
+      const namePromises = Array.from(uniqueNiks).map(async (nik) => {
+        const name = await getWargaName(nik);
+        return { nik, name };
+      });
+      
+      const nameResults = await Promise.all(namePromises);
+      const nameMap: Record<string, string> = {};
+      nameResults.forEach(({ nik, name }) => {
+        nameMap[nik] = name;
+      });
+      
+      setWargaNames(nameMap);
     } catch (error) {
       console.error('Error loading sanggahan data:', error);
       setSanggahan([]);
@@ -60,38 +96,42 @@ export default function KelolaSanggahan() {
     executeAction(id, action);
   }
 
-  function executeAction(id: string, action: "diterima" | "ditolak" | "diproses", reason?: string) {
-    const sanggahanItem = adminUpdateSanggahanStatus(id, action, reason);
-    if (!sanggahanItem) return;
+  async function executeAction(id: string, action: "diterima" | "ditolak" | "diproses", reason?: string) {
+    try {
+      const sanggahanItem = await adminUpdateSanggahanStatus(id, action, reason);
+      if (!sanggahanItem) return;
 
-    // Jika sanggahan diterima, ubah status bansos target menjadi ditolak
-    if (action === "diterima") {
-      const targetBansos = getBansosByNik(sanggahanItem.targetNik);
-      if (targetBansos.length > 0) {
-        updateBansosStatus(sanggahanItem.targetNik, "ditolak", "Ditolak berdasarkan sanggahan yang diterima");
-        
-        // Kirim notifikasi ke target warga
-        addNotification(
-          sanggahanItem.targetNik,
-          `❌ Pengajuan bansos Anda telah ditolak berdasarkan sanggahan yang diterima.`
-        );
+      // Jika sanggahan diterima, ubah status bansos target menjadi ditolak
+      if (action === "diterima") {
+        const targetBansos = await getBansosByNik(sanggahanItem.target_nik);
+        if (targetBansos.length > 0) {
+          await updateBansosStatus(sanggahanItem.target_nik, "ditolak", "Ditolak berdasarkan sanggahan yang diterima");
+          
+          // Kirim notifikasi ke target warga
+          addNotification(
+            sanggahanItem.target_nik,
+            `❌ Pengajuan bansos Anda telah ditolak berdasarkan sanggahan yang diterima.`
+          );
+        }
       }
+
+      // Kirim notifikasi ke pengaju sanggahan
+      const message = action === "diterima" 
+        ? `✅ Sanggahan Anda telah diterima. Status bansos target akan diubah.`
+        : action === "ditolak"
+        ? `❌ Sanggahan Anda ditolak. Alasan: ${reason || "Tidak memenuhi kriteria"}`
+        : `⏳ Sanggahan Anda sedang diproses.`;
+
+      addNotification(sanggahanItem.pengaju_nik, message);
+
+      refresh();
+      setShowResponseDialog(false);
+      setSelectedSanggahan(null);
+      setAdminResponse("");
+      setPendingAction(null);
+    } catch (error) {
+      console.error('Error executing action:', error);
     }
-
-    // Kirim notifikasi ke pengaju sanggahan
-    const message = action === "diterima" 
-      ? `✅ Sanggahan Anda telah diterima. Status bansos target akan diubah.`
-      : action === "ditolak"
-      ? `❌ Sanggahan Anda ditolak. Alasan: ${reason || "Tidak memenuhi kriteria"}`
-      : `⏳ Sanggahan Anda sedang diproses.`;
-
-    addNotification(sanggahanItem.pengajuNik, message);
-
-    refresh();
-    setShowResponseDialog(false);
-    setSelectedSanggahan(null);
-    setAdminResponse("");
-    setPendingAction(null);
   }
 
   function handleSubmitResponse() {
@@ -166,25 +206,25 @@ export default function KelolaSanggahan() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <h3 className="text-lg font-semibold text-gray-900">
-                        Sanggahan dari {s.pengajuNik}
+                        Sanggahan dari {wargaNames[s.pengaju_nik] || s.pengaju_nik}
                       </h3>
                       {getStatusBadge(s.status)}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
                       <p>
-                        <span className="font-medium">Target NIK:</span> {s.targetNik}
+                        <span className="font-medium">Target NIK:</span> {s.target_nik}
                         {" "}
                         <span className="text-gray-500">
                           (
-                          {s.pengajuNik === s.targetNik
+                          {s.pengaju_nik === s.target_nik
                             ? "Diri Sendiri"
-                            : (getWargaByNik(s.targetNik)?.nama || "Nama tidak ditemukan")}
+                            : "Warga Lain"}
                           )
                         </span>
                       </p>
-                      <p><span className="font-medium">Tanggal:</span> {new Date(s.createdAt).toLocaleString()}</p>
-                      {s.adminActionAt && (
-                        <p><span className="font-medium">Ditangani:</span> {new Date(s.adminActionAt).toLocaleString()}</p>
+                      <p><span className="font-medium">Tanggal:</span> {new Date(s.created_at).toLocaleString()}</p>
+                      {s.admin_action_at && (
+                        <p><span className="font-medium">Ditangani:</span> {new Date(s.admin_action_at).toLocaleString()}</p>
                       )}
                     </div>
                   </div>
@@ -204,9 +244,10 @@ export default function KelolaSanggahan() {
                     <DialogTrigger asChild>
                       <div className="cursor-pointer group">
                         <img
-                          src={s.buktiDataUrl}
+                          src={s.bukti_data_url}
                           alt="Bukti sanggahan"
                           className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                          onError={handleImageError}
                         />
                         <p className="text-xs text-muted-foreground mt-1 text-center">
                           📎 Bukti sanggahan (klik untuk melihat full size)
@@ -215,22 +256,23 @@ export default function KelolaSanggahan() {
                     </DialogTrigger>
                     <DialogContent className="max-w-4xl">
                       <DialogHeader>
-                        <DialogTitle>Bukti Sanggahan - {s.pengajuNik}</DialogTitle>
+                        <DialogTitle>Bukti Sanggahan - {wargaNames[s.pengaju_nik] || s.pengaju_nik}</DialogTitle>
                       </DialogHeader>
                       <img
-                        src={s.buktiDataUrl}
+                        src={s.bukti_data_url}
                         alt="Bukti sanggahan"
                         className="w-full h-auto rounded"
+                        onError={handleImageError}
                       />
                     </DialogContent>
                   </Dialog>
                 </div>
 
                 {/* Admin Response */}
-                {s.adminResponse && (
+                {s.admin_response && (
                   <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
                     <p className="text-sm text-blue-700">
-                      <span className="font-medium">Respons Admin:</span> {s.adminResponse}
+                      <span className="font-medium">Respons Admin:</span> {s.admin_response}
                     </p>
                   </div>
                 )}
