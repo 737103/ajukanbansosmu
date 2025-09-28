@@ -132,7 +132,7 @@ export default function AjukanBansos() {
     set(dataUrl);
   }
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     // Aturan: Hanya boleh mengajukan sekali, kecuali admin telah menghapus data
     if (apps.length > 0) {
