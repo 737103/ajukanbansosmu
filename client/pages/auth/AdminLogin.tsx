@@ -11,14 +11,25 @@ export default function AdminLogin() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const res = loginAdmin(username, password);
-    if (res.ok) {
-      nav("/admin");
-    } else {
-      setError(res.error);
+    setError(null);
+    setIsLoading(true);
+    
+    try {
+      const res = await loginAdmin(username, password);
+      if (res.ok) {
+        nav("/admin");
+      } else {
+        setError(res.error);
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      setError("Terjadi kesalahan saat login. Silakan coba lagi.");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -40,7 +51,9 @@ export default function AdminLogin() {
                 <Input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="••••••" />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button type="submit">Masuk</Button>
+              <Button type="submit" disabled={isLoading}>
+                {isLoading ? "Memproses..." : "Masuk"}
+              </Button>
             </form>
             <div className="mt-4 flex justify-center">
               <Link to="/"><Button size="sm" className="bg-amber-500 text-white hover:bg-amber-500/90">← Kembali ke Beranda</Button></Link>

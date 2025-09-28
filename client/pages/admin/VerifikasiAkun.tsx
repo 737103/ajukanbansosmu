@@ -14,8 +14,9 @@ import { Link } from "react-router-dom";
 
 export default function VerifikasiAkun() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [allWarga, setAllWarga] = useState(listAllWarga());
+  const [allWarga, setAllWarga] = useState<any[]>([]);
   const [tempMsg, setTempMsg] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   
   const pending = allWarga.filter(w => w.status === "pending");
   const all = allWarga;
@@ -33,28 +34,51 @@ export default function VerifikasiAkun() {
     w.nik.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  function refresh() {
-    setAllWarga(listAllWarga());
+  async function refresh() {
+    setIsLoading(true);
+    try {
+      const data = await listAllWarga();
+      setAllWarga(data);
+    } catch (error) {
+      console.error('Error loading warga data:', error);
+      setAllWarga([]);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   useEffect(() => {
     refresh();
   }, []);
 
-  function handleAccept(nik: string) {
-    adminAcceptWarga(nik);
-    refresh();
+  async function handleAccept(nik: string) {
+    try {
+      await adminAcceptWarga(nik);
+      await refresh();
+    } catch (error) {
+      console.error('Error accepting warga:', error);
+    }
   }
-  function handleDelete(nik: string) {
-    adminDeleteWarga(nik);
-    refresh();
+  
+  async function handleDelete(nik: string) {
+    try {
+      await adminDeleteWarga(nik);
+      await refresh();
+    } catch (error) {
+      console.error('Error deleting warga:', error);
+    }
   }
-  function handleReset(nik: string) {
-    const temp = adminResetPassword(nik);
-    if (temp) {
-      setTempMsg(`Password sementara untuk NIK ${nik}: ${temp}`);
-      setTimeout(() => setTempMsg(null), 4000);
-      refresh();
+  
+  async function handleReset(nik: string) {
+    try {
+      const temp = await adminResetPassword(nik);
+      if (temp) {
+        setTempMsg(`Password sementara untuk NIK ${nik}: ${temp}`);
+        setTimeout(() => setTempMsg(null), 4000);
+        await refresh();
+      }
+    } catch (error) {
+      console.error('Error resetting password:', error);
     }
   }
 
@@ -92,6 +116,11 @@ export default function VerifikasiAkun() {
         {tempMsg && (
           <div className="mb-4 rounded-md border bg-amber-50 p-3 text-sm">
             {tempMsg}
+          </div>
+        )}
+        {isLoading && (
+          <div className="mb-4 p-4 text-center">
+            <p className="text-muted-foreground">Memuat data warga...</p>
           </div>
         )}
         <div className="grid md:grid-cols-2 gap-6">

@@ -18,58 +18,83 @@ import {
   adminRejectBansos,
 } from "@/lib/admin-bansos";
 import { addNotification } from "@/lib/notifications";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function KelolaBansos() {
-  const [refreshKey, setRefreshKey] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
-  const allApps = useMemo(() => listAllBansos(), [refreshKey]);
+  const [allApps, setAllApps] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   
-  const apps = useMemo(() => {
-    if (!searchTerm.trim()) return allApps;
+  const apps = allApps.filter(app => {
+    if (!searchTerm.trim()) return true;
     
     const term = searchTerm.toLowerCase();
-    return allApps.filter(app => 
-      app.nama.toLowerCase().includes(term) ||
-      app.nik.toLowerCase().includes(term) ||
-      app.kategori.toLowerCase().includes(term)
-    );
-  }, [allApps, searchTerm]);
+    return app.nama.toLowerCase().includes(term) ||
+           app.nik.toLowerCase().includes(term) ||
+           app.kategori.toLowerCase().includes(term);
+  });
 
-  function refresh() {
-    setRefreshKey((k) => k + 1);
-  }
-
-  function onApprove(id: string) {
-    const app = adminApproveBansos(id);
-    if (app) {
-      addNotification(
-        app.nik,
-        `🎉 Selamat! Pengajuan bansos (${app.kategori}) Anda telah DITERIMA oleh admin. Silakan tunggu informasi lebih lanjut.`,
-      );
-      refresh();
-      alert(`✅ Pengajuan bansos dari ${app.nama} (${app.nik}) telah diterima. Notifikasi telah dikirim ke warga.`);
+  async function refresh() {
+    setIsLoading(true);
+    try {
+      const data = await listAllBansos();
+      setAllApps(data);
+    } catch (error) {
+      console.error('Error loading bansos data:', error);
+      setAllApps([]);
+    } finally {
+      setIsLoading(false);
     }
   }
 
-  function onReject(id: string) {
+  useEffect(() => {
+    refresh();
+  }, []);
+
+  async function onApprove(id: string) {
+    try {
+      const app = await adminApproveBansos(id);
+      if (app) {
+        addNotification(
+          app.nik,
+          `🎉 Selamat! Pengajuan bansos (${app.kategori}) Anda telah DITERIMA oleh admin. Silakan tunggu informasi lebih lanjut.`,
+        );
+        await refresh();
+        alert(`✅ Pengajuan bansos dari ${app.nama} (${app.nik}) telah diterima. Notifikasi telah dikirim ke warga.`);
+      }
+    } catch (error) {
+      console.error('Error approving bansos:', error);
+    }
+  }
+
+  async function onReject(id: string) {
     const reason = window.prompt("Alasan penolakan:") || "";
     if (!reason.trim()) return;
-    const app = adminRejectBansos(id, reason.trim());
-    if (app) {
-      addNotification(
-        app.nik,
-        `❌ Maaf, pengajuan bansos (${app.kategori}) Anda telah DITOLAK. Alasan: ${reason.trim()}. Silakan ajukan kembali dengan melengkapi persyaratan yang kurang.`,
-      );
-      refresh();
-      alert(`❌ Pengajuan bansos dari ${app.nama} (${app.nik}) telah ditolak. Notifikasi telah dikirim ke warga.`);
+    
+    try {
+      const app = await adminRejectBansos(id, reason.trim());
+      if (app) {
+        addNotification(
+          app.nik,
+          `❌ Maaf, pengajuan bansos (${app.kategori}) Anda telah DITOLAK. Alasan: ${reason.trim()}. Silakan ajukan kembali dengan melengkapi persyaratan yang kurang.`,
+        );
+        await refresh();
+        alert(`❌ Pengajuan bansos dari ${app.nama} (${app.nik}) telah ditolak. Notifikasi telah dikirim ke warga.`);
+      }
+    } catch (error) {
+      console.error('Error rejecting bansos:', error);
     }
   }
 
-  function onDelete(id: string) {
+  async function onDelete(id: string) {
     if (!confirm("Hapus pengajuan ini?")) return;
-    adminDeleteBansos(id);
-    refresh();
+    
+    try {
+      await adminDeleteBansos(id);
+      await refresh();
+    } catch (error) {
+      console.error('Error deleting bansos:', error);
+    }
   }
 
   return (
@@ -105,8 +130,13 @@ export default function KelolaBansos() {
           )}
         </CardHeader>
         <CardContent>
+          {isLoading && (
+            <div className="p-4 text-center">
+              <p className="text-muted-foreground">Memuat data pengajuan bansos...</p>
+            </div>
+          )}
           <div className="space-y-4">
-            {apps.length === 0 && (
+            {!isLoading && apps.length === 0 && (
               <p className="text-sm text-muted-foreground">
                 {searchTerm ? `Tidak ditemukan pengajuan yang sesuai dengan "${searchTerm}".` : "Belum ada pengajuan."}
               </p>
@@ -131,13 +161,13 @@ export default function KelolaBansos() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
                       <p><span className="font-medium">NIK:</span> {a.nik}</p>
                       <p><span className="font-medium">Kategori:</span> {a.kategori}</p>
-                      <p><span className="font-medium">Tanggal Ajuan:</span> {new Date(a.createdAt).toLocaleString()}</p>
+                      <p><span className="font-medium">Tanggal Ajuan:</span> {new Date(a.created_at).toLocaleString()}</p>
                       <p><span className="font-medium">Lokasi:</span> {a.location.lat.toFixed(6)}, {a.location.lng.toFixed(6)}</p>
                     </div>
-                    {(a as any).rejectReason && a.status === "ditolak" && (
+                    {a.reject_reason && a.status === "ditolak" && (
                       <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded">
                         <p className="text-sm text-red-700">
-                          <span className="font-medium">Alasan ditolak:</span> {(a as any).rejectReason}
+                          <span className="font-medium">Alasan ditolak:</span> {a.reject_reason}
                         </p>
                       </div>
                     )}
@@ -160,7 +190,7 @@ export default function KelolaBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.ktpDataUrl}
+                            src={a.ktp_data_url}
                             alt="KTP"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
                           />
@@ -172,7 +202,7 @@ export default function KelolaBansos() {
                           <DialogTitle>KTP - {a.nama}</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.ktpDataUrl}
+                          src={a.ktp_data_url}
                           alt="KTP"
                           className="w-full h-auto rounded"
                         />
@@ -184,7 +214,7 @@ export default function KelolaBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.kkDataUrl}
+                            src={a.kk_data_url}
                             alt="KK"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
                           />
@@ -196,7 +226,7 @@ export default function KelolaBansos() {
                           <DialogTitle>Kartu Keluarga - {a.nama}</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.kkDataUrl}
+                          src={a.kk_data_url}
                           alt="KK"
                           className="w-full h-auto rounded"
                         />
@@ -204,12 +234,12 @@ export default function KelolaBansos() {
                     </Dialog>
 
                     {/* Selfie KTP */}
-                    {(a as any).selfieDataUrl && (
+                    {a.selfie_data_url && (
                       <Dialog>
                         <DialogTrigger asChild>
                           <div className="cursor-pointer group">
                             <img
-                              src={(a as any).selfieDataUrl}
+                              src={a.selfie_data_url}
                               alt="Selfie KTP"
                               className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
                             />
@@ -221,7 +251,7 @@ export default function KelolaBansos() {
                             <DialogTitle>Selfie dengan E-KTP - {a.nama}</DialogTitle>
                           </DialogHeader>
                           <img
-                            src={(a as any).selfieDataUrl}
+                            src={a.selfie_data_url}
                             alt="Selfie KTP"
                             className="w-full h-auto rounded"
                           />
@@ -234,7 +264,7 @@ export default function KelolaBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.rumahDepanDataUrl}
+                            src={a.rumah_depan_data_url}
                             alt="Depan"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
                           />
@@ -246,7 +276,7 @@ export default function KelolaBansos() {
                           <DialogTitle>Rumah Tampak Depan - {a.nama}</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.rumahDepanDataUrl}
+                          src={a.rumah_depan_data_url}
                           alt="Depan"
                           className="w-full h-auto rounded"
                         />
@@ -258,7 +288,7 @@ export default function KelolaBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.rumahDalamDataUrl}
+                            src={a.rumah_dalam_data_url}
                             alt="Dalam"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
                           />
@@ -270,7 +300,7 @@ export default function KelolaBansos() {
                           <DialogTitle>Rumah Tampak Dalam - {a.nama}</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.rumahDalamDataUrl}
+                          src={a.rumah_dalam_data_url}
                           alt="Dalam"
                           className="w-full h-auto rounded"
                         />
