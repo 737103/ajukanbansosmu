@@ -42,6 +42,9 @@ export default function KelolaBansos() {
     setIsLoading(true);
     try {
       const data = await listAllBansos();
+      console.log('Bansos data loaded:', data);
+      console.log('First item details:', data[0]);
+      console.log('Nama field:', data[0]?.nama);
       setAllApps(data);
     } catch (error) {
       console.error('Error loading bansos data:', error);
@@ -64,7 +67,7 @@ export default function KelolaBansos() {
           `🎉 Selamat! Pengajuan bansos (${app.kategori}) Anda telah DITERIMA oleh admin. Silakan tunggu informasi lebih lanjut.`,
         );
         await refresh();
-        alert(`✅ Pengajuan bansos dari ${app.nama} (${app.nik}) telah diterima. Notifikasi telah dikirim ke warga.`);
+        alert(`✅ Pengajuan bansos dari ${app.nama} (${app.nik}) telah diterima. Notifikasi telah dikirim ke ${app.nama}.`);
       }
     } catch (error) {
       console.error('Error approving bansos:', error);
@@ -83,7 +86,7 @@ export default function KelolaBansos() {
           `❌ Maaf, pengajuan bansos (${app.kategori}) Anda telah DITOLAK. Alasan: ${reason.trim()}. Silakan ajukan kembali dengan melengkapi persyaratan yang kurang.`,
         );
         await refresh();
-        alert(`❌ Pengajuan bansos dari ${app.nama} (${app.nik}) telah ditolak. Notifikasi telah dikirim ke warga.`);
+        alert(`❌ Pengajuan bansos dari ${app.nama} (${app.nik}) telah ditolak. Notifikasi telah dikirim ke ${app.nama}.`);
       }
     } catch (error) {
       console.error('Error rejecting bansos:', error);
@@ -152,7 +155,7 @@ export default function KelolaBansos() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <h3 className="text-lg font-semibold text-gray-900">
-                        {a.nama}
+                        {a.nama && a.nama.trim() !== '' ? a.nama : 'Nama tidak tersedia'}
                       </h3>
                       <Badge 
                         variant={a.status === "diterima" ? "default" : 

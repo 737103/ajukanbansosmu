@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { getSession } from "@/lib/auth";
+import { getSession, getWargaByNik } from "@/lib/auth";
 import { createBansos, deleteBansos, listBansosByNik } from "@/lib/data";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -67,15 +67,23 @@ export default function AjukanBansos() {
   }, []);
 
   const myNik = session?.role === "warga" ? session.id : null;
-  const myName = useMemo(() => {
-    try {
-      const raw = localStorage.getItem("ubs_warga_users");
-      if (!raw) return "";
-      const list = JSON.parse(raw) as Array<{ nik: string; nama: string }>;
-      return list.find((u) => u.nik === myNik)?.nama || "";
-    } catch {
-      return "";
+  const [myName, setMyName] = useState<string>("");
+  
+  useEffect(() => {
+    async function loadWargaData() {
+      if (!myNik) return;
+      
+      try {
+        const wargaData = await getWargaByNik(myNik);
+        if (wargaData) {
+          setMyName(wargaData.nama);
+        }
+      } catch (error) {
+        console.error('Error loading warga data:', error);
+      }
     }
+    
+    loadWargaData();
   }, [myNik]);
 
   const [apps, setApps] = useState<any[]>([]);

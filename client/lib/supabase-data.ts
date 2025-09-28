@@ -82,6 +82,7 @@ export async function createBansos(input: {
 
 export async function listAllBansos(): Promise<BansosApplication[]> {
   try {
+    console.log('Fetching bansos applications from Supabase...');
     const { data, error } = await supabase
       .from('bansos_applications')
       .select('*')
@@ -92,6 +93,8 @@ export async function listAllBansos(): Promise<BansosApplication[]> {
       return [];
     }
 
+    console.log('Raw Supabase data:', data);
+    console.log('First item from Supabase:', data?.[0]);
     return data || [];
   } catch (error) {
     console.error('Error fetching bansos applications:', error);
