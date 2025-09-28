@@ -164,16 +164,16 @@ export default function AjukanBansos() {
       setErr("Lengkapi semua field wajib.");
       return;
     }
-    createBansos({
+    await createBansos({
       kategori,
       deskripsi,
       nik: myNik!,
       nama: myName || "Warga",
-      ktpDataUrl: ktp,
-      kkDataUrl: kk,
-      rumahDepanDataUrl: rumahDepan,
-      rumahDalamDataUrl: rumahDalam,
-      selfieDataUrl: selfie,
+      ktp_data_url: ktp,
+      kk_data_url: kk,
+      rumah_depan_data_url: rumahDepan,
+      rumah_dalam_data_url: rumahDalam,
+      selfie_data_url: selfie,
       location: coords,
     });
     // Tampilkan toast sukses
