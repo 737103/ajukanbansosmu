@@ -212,7 +212,7 @@ export default function KelolaSanggahan() {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600">
                       <p>
-                        <span className="font-medium">Target NIK:</span> {s.target_nik}
+                        <span className="font-medium">Target NIK:</span> ({wargaNames[s.target_nik] || 'Nama tidak tersedia'}) {s.target_nik}
                         {" "}
                         <span className="text-gray-500">
                           (
