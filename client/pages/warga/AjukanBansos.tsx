@@ -31,6 +31,10 @@ function readAsDataURL(file: File): Promise<string> {
   });
 }
 
+function handleImageError(e: React.SyntheticEvent<HTMLImageElement, Event>) {
+  e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2Y3ZjdmNyIvPjx0ZXh0IHg9IjUwIiB5PSI1MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+SW1hZ2UgRXJyb3I8L3RleHQ+PC9zdmc+';
+}
+
 export default function AjukanBansos() {
   const nav = useNavigate();
   const session = getSession();
@@ -85,7 +89,9 @@ export default function AjukanBansos() {
       }
       
       try {
+        console.log('Loading bansos for NIK:', myNik);
         const data = await listBansosByNik(myNik);
+        console.log('Loaded bansos data:', data);
         setApps(data);
       } catch (error) {
         console.error('Error loading bansos:', error);
@@ -164,38 +170,56 @@ export default function AjukanBansos() {
       setErr("Lengkapi semua field wajib.");
       return;
     }
-    await createBansos({
-      kategori,
-      deskripsi,
-      nik: myNik!,
-      nama: myName || "Warga",
-      ktp_data_url: ktp,
-      kk_data_url: kk,
-      rumah_depan_data_url: rumahDepan,
-      rumah_dalam_data_url: rumahDalam,
-      selfie_data_url: selfie,
-      location: coords,
-    });
-    // Tampilkan toast sukses
-    toast({
-      title: "✅ Ajuan anda berhasil terkirim",
-      description: "Silahkan tunggu validasi admin.",
-      duration: 5000,
-    });
-    setKategori("");
-    setDeskripsi("");
-    setKtp("");
-    setKk("");
-    setSelfie("");
-    setRumahDepan("");
-    setRumahDalam("");
-    
-    // Reload data
     try {
-      const data = await listBansosByNik(myNik!);
-      setApps(data);
+      const result = await createBansos({
+        kategori,
+        deskripsi,
+        nik: myNik!,
+        nama: myName || "Warga",
+        ktp_data_url: ktp,
+        kk_data_url: kk,
+        rumah_depan_data_url: rumahDepan,
+        rumah_dalam_data_url: rumahDalam,
+        selfie_data_url: selfie,
+        location: coords,
+      });
+      
+      if (result) {
+        // Tampilkan toast sukses
+        toast({
+          title: "✅ Ajuan anda berhasil terkirim",
+          description: "Silahkan tunggu validasi admin.",
+          duration: 5000,
+        });
+        
+        // Reset form
+        setKategori("");
+        setDeskripsi("");
+        setKtp("");
+        setKk("");
+        setSelfie("");
+        setRumahDepan("");
+        setRumahDalam("");
+        
+        // Reload data
+        console.log('Reloading bansos data after create...');
+        const data = await listBansosByNik(myNik!);
+        console.log('Reloaded bansos data:', data);
+        setApps(data);
+      } else {
+        toast({
+          title: "❌ Gagal mengirim ajuan",
+          description: "Terjadi kesalahan saat menyimpan data. Silakan coba lagi.",
+          duration: 5000,
+        });
+      }
     } catch (error) {
-      console.error('Error reloading bansos data:', error);
+      console.error('Error creating bansos:', error);
+      toast({
+        title: "❌ Gagal mengirim ajuan",
+        description: "Terjadi kesalahan saat menyimpan data. Silakan coba lagi.",
+        duration: 5000,
+      });
     }
   }
 
@@ -379,7 +403,7 @@ export default function AjukanBansos() {
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {new Date(a.createdAt).toLocaleString()}
+                    {new Date(a.created_at).toLocaleString()}
                   </p>
                   <p className="text-sm mt-2">{a.deskripsi}</p>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mt-3">
@@ -387,9 +411,10 @@ export default function AjukanBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.ktpDataUrl}
+                            src={a.ktp_data_url}
                             alt="KTP"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            onError={handleImageError}
                           />
                           <p className="text-xs text-muted-foreground mt-1 text-center">KTP</p>
                         </div>
@@ -399,9 +424,10 @@ export default function AjukanBansos() {
                           <DialogTitle>KTP</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.ktpDataUrl}
+                          src={a.ktp_data_url}
                           alt="KTP"
                           className="w-full h-auto rounded"
+                          onError={handleImageError}
                         />
                       </DialogContent>
                     </Dialog>
@@ -410,9 +436,10 @@ export default function AjukanBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.kkDataUrl}
+                            src={a.kk_data_url}
                             alt="KK"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            onError={handleImageError}
                           />
                           <p className="text-xs text-muted-foreground mt-1 text-center">
                             Kartu Keluarga
@@ -424,9 +451,10 @@ export default function AjukanBansos() {
                           <DialogTitle>Kartu Keluarga</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.kkDataUrl}
+                          src={a.kk_data_url}
                           alt="KK"
                           className="w-full h-auto rounded"
+                          onError={handleImageError}
                         />
                       </DialogContent>
                     </Dialog>
@@ -435,9 +463,10 @@ export default function AjukanBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.selfieDataUrl}
+                            src={a.selfie_data_url}
                             alt="Selfie KTP"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            onError={handleImageError}
                           />
                           <p className="text-xs text-muted-foreground mt-1 text-center">
                             Selfie dengan E-KTP
@@ -449,9 +478,10 @@ export default function AjukanBansos() {
                           <DialogTitle>Selfie dengan E-KTP</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.selfieDataUrl}
+                          src={a.selfie_data_url}
                           alt="Selfie KTP"
                           className="w-full h-auto rounded"
+                          onError={handleImageError}
                         />
                       </DialogContent>
                     </Dialog>
@@ -460,9 +490,10 @@ export default function AjukanBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.rumahDepanDataUrl}
+                            src={a.rumah_depan_data_url}
                             alt="Depan"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
+                            onError={handleImageError}
                           />
                           <p className="text-xs text-muted-foreground mt-1 text-center">
                             Rumah Tampak Depan
@@ -474,7 +505,7 @@ export default function AjukanBansos() {
                           <DialogTitle>Rumah Tampak Depan</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.rumahDepanDataUrl}
+                          src={a.rumah_depan_data_url}
                           alt="Depan"
                           className="w-full h-auto rounded"
                         />
@@ -485,7 +516,7 @@ export default function AjukanBansos() {
                       <DialogTrigger asChild>
                         <div className="cursor-pointer group">
                           <img
-                            src={a.rumahDalamDataUrl}
+                            src={a.rumah_dalam_data_url}
                             alt="Dalam"
                             className="w-full h-32 object-contain rounded border hover:shadow-md transition-shadow"
                           />
@@ -499,7 +530,7 @@ export default function AjukanBansos() {
                           <DialogTitle>Rumah Tampak Dalam</DialogTitle>
                         </DialogHeader>
                         <img
-                          src={a.rumahDalamDataUrl}
+                          src={a.rumah_dalam_data_url}
                           alt="Dalam"
                           className="w-full h-auto rounded"
                         />

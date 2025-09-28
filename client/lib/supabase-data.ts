@@ -47,6 +47,8 @@ export async function createBansos(input: {
   location: { lat: number; lng: number };
 }): Promise<BansosApplication | null> {
   try {
+    console.log('Creating bansos application with input:', input);
+    
     const { data, error } = await supabase
       .from('bansos_applications')
       .insert({
@@ -70,6 +72,7 @@ export async function createBansos(input: {
       return null;
     }
 
+    console.log('Successfully created bansos application:', data);
     return data;
   } catch (error) {
     console.error('Error creating bansos application:', error);
@@ -98,6 +101,8 @@ export async function listAllBansos(): Promise<BansosApplication[]> {
 
 export async function listBansosByNik(nik: string): Promise<BansosApplication[]> {
   try {
+    console.log('Fetching bansos for NIK:', nik);
+    
     const { data, error } = await supabase
       .from('bansos_applications')
       .select('*')
@@ -109,6 +114,7 @@ export async function listBansosByNik(nik: string): Promise<BansosApplication[]>
       return [];
     }
 
+    console.log('Fetched bansos data:', data);
     return data || [];
   } catch (error) {
     console.error('Error fetching bansos by NIK:', error);
