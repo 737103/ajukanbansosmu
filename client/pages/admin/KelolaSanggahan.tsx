@@ -11,13 +11,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { 
-  listAllSanggahan, 
-  adminUpdateSanggahanStatus, 
-  updateBansosStatus,
+import {
+  listAllSanggahan,
+  adminUpdateSanggahanStatus,
   getBansosByNik,
   adminDeleteSanggahan
 } from "@/lib/data";
+import { adminRejectBansos } from "@/lib/admin-bansos";
 import { addNotification } from "@/lib/notifications";
 import { getWargaByNik } from "@/lib/auth";
 import { useEffect, useState } from "react";
@@ -112,18 +112,26 @@ export default function KelolaSanggahan() {
           for (const bansos of targetBansos) {
             console.log(`Checking bansos ${bansos.id} with status: ${bansos.status}`);
             if (bansos.status === "diterima" || bansos.status === "diproses") {
-              console.log(`Updating bansos ${bansos.id} to ditolak`);
-              const success = await updateBansosStatus(bansos.id, "ditolak", "Ditolak berdasarkan sanggahan yang diterima");
-              console.log('Update result:', success);
+              console.log(`Rejecting bansos ${bansos.id} using adminRejectBansos`);
+              const rejectedBansos = await adminRejectBansos(bansos.id, "Ditolak berdasarkan sanggahan yang diterima");
+              console.log('Reject result:', rejectedBansos);
+              
+              if (rejectedBansos) {
+                console.log(`✅ Successfully rejected bansos ${bansos.id} for NIK ${sanggahanItem.target_nik}`);
+                // Kirim notifikasi ke target warga
+                addNotification(
+                  sanggahanItem.target_nik,
+                  `❌ Pengajuan bansos Anda telah ditolak berdasarkan sanggahan yang diterima.`
+                );
+              } else {
+                console.error(`❌ Failed to reject bansos ${bansos.id} for NIK ${sanggahanItem.target_nik}`);
+              }
             }
           }
-          
-          // Kirim notifikasi ke target warga
-          addNotification(
-            sanggahanItem.target_nik,
-            `❌ Pengajuan bansos Anda telah ditolak berdasarkan sanggahan yang diterima.`
-          );
         }
+        
+        // Alert konfirmasi untuk admin
+        alert(`✅ Sanggahan telah diterima. Status bansos target (${sanggahanItem.target_nik}) telah diubah menjadi ditolak.`);
       }
 
       // Kirim notifikasi ke pengaju sanggahan
@@ -139,7 +147,9 @@ export default function KelolaSanggahan() {
       await refresh();
       
       // Trigger refresh untuk halaman KelolaBansos jika ada
-      window.dispatchEvent(new CustomEvent('bansosStatusUpdated'));
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('bansosStatusUpdated'));
+      }, 1000);
       
       setShowResponseDialog(false);
       setSelectedSanggahan(null);
