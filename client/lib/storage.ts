@@ -19,21 +19,48 @@ export async function uploadFile(
   config: StorageConfig
 ): Promise<UploadResult> {
   try {
+    // Validate file type
+    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    if (!validTypes.includes(file.type)) {
+      return {
+        success: false,
+        error: `Invalid file type: ${file.type}. Only images are allowed.`
+      };
+    }
+    
     // Generate unique filename
     const timestamp = Date.now();
     const randomId = Math.random().toString(36).substring(2, 15);
-    const fileExtension = file.name.split('.').pop();
+    const fileExtension = file.name.split('.').pop() || 'jpg';
     const fileName = `${timestamp}_${randomId}.${fileExtension}`;
     
     // Create file path
     const filePath = config.folder ? `${config.folder}/${fileName}` : fileName;
     
     console.log(`Uploading file to ${config.bucket}/${filePath}`);
+    console.log(`File type: ${file.type}, File size: ${file.size} bytes`);
     
-    // Upload file
+    // Ensure correct MIME type based on file extension
+    let correctMimeType = file.type;
+    if (file.name.toLowerCase().endsWith('.jpg') || file.name.toLowerCase().endsWith('.jpeg')) {
+      correctMimeType = 'image/jpeg';
+    } else if (file.name.toLowerCase().endsWith('.png')) {
+      correctMimeType = 'image/png';
+    } else if (file.name.toLowerCase().endsWith('.webp')) {
+      correctMimeType = 'image/webp';
+    }
+    
+    // Convert file to blob with correct MIME type
+    const fileArrayBuffer = await file.arrayBuffer();
+    const blob = new Blob([fileArrayBuffer], { type: correctMimeType });
+    
+    console.log(`Corrected MIME type: ${file.type} -> ${correctMimeType}`);
+    console.log(`Blob type: ${blob.type}, Blob size: ${blob.size} bytes`);
+    
+    // Upload blob
     const { data, error } = await supabase.storage
       .from(config.bucket)
-      .upload(filePath, file, {
+      .upload(filePath, blob, {
         cacheControl: '3600',
         upsert: false
       });
