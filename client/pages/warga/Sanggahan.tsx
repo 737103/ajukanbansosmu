@@ -18,6 +18,7 @@ import {
   listSanggahanByPengaju,
   listBansosByNik,
 } from "@/lib/data";
+import { uploadSanggahanDocument } from "@/lib/storage";
 import { FormEvent, useEffect, useState } from "react";
 
 function readAsDataURL(file: File): Promise<string> {
@@ -40,6 +41,7 @@ export default function Sanggahan() {
   const [targetNik, setTargetNik] = useState("");
   const [alasan, setAlasan] = useState("");
   const [bukti, setBukti] = useState<string>("");
+  const [buktiFile, setBuktiFile] = useState<File | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [items, setItems] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -81,19 +83,20 @@ export default function Sanggahan() {
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
     if (!f) return;
-    const validType = ["image/jpeg", "image/jpg"].includes(f.type);
-    const maxSize = 500 * 1024;
+    const validType = ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(f.type);
+    const maxSize = 5 * 1024 * 1024; // 5MB untuk storage
     if (!validType) {
-      setErr("Hanya menerima JPG/JPEG");
+      setErr("Hanya menerima JPG/JPEG/PNG/WebP");
       return;
     }
     if (f.size > maxSize) {
-      setErr("Ukuran file maksimal 500KB");
+      setErr("Ukuran file maksimal 5MB");
       return;
     }
     setErr(null);
     const dataUrl = await readAsDataURL(f);
     setBukti(dataUrl);
+    setBuktiFile(f); // Simpan file object untuk upload ke storage
   }
 
   async function onSubmit(e: FormEvent) {
@@ -139,18 +142,29 @@ export default function Sanggahan() {
         return;
       }
       
-      if (!bukti) {
+      if (!bukti || !buktiFile) {
         setErr("❌ Bukti sanggahan harus diunggah");
         return;
       }
       
       setErr(null);
       
+      // Upload file ke storage bucket
+      console.log('Uploading sanggahan document to storage...');
+      const uploadResult = await uploadSanggahanDocument(buktiFile);
+      
+      if (!uploadResult.success) {
+        setErr(`Gagal upload file: ${uploadResult.error}`);
+        return;
+      }
+      
+      console.log('Sanggahan document uploaded successfully:', uploadResult.url);
+      
       await createSanggahan({
         pengaju_nik: myNik!,
         target_nik: tgt,
         alasan,
-        bukti_data_url: bukti,
+        bukti_data_url: uploadResult.url!,
       });
       
       // Reset form
@@ -269,11 +283,11 @@ export default function Sanggahan() {
                   Upload Bukti <span className="text-red-500">*</span>
                 </label>
                 <p className="text-xs text-muted-foreground mb-2">
-                  Format: JPG/JPEG, Ukuran maksimal: 500KB
+                  Format: JPG/PNG/WebP, Ukuran maksimal: 5MB
                 </p>
                 <Input
                   type="file"
-                  accept="image/jpeg,image/jpg"
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
                   onChange={handleFile}
                   required
                   className="cursor-pointer"
