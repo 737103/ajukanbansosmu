@@ -6,69 +6,104 @@ export default function BarselappsLogo({ className = "h-8 w-8" }: { className?: 
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* Gear Icon - Open on right side */}
-      <g transform="translate(8, 20)">
-        {/* Main gear body with open right side */}
-        <path
-          d="M32 20C32 8.954 23.046 0 12 0C0.954 0 -8 8.954 -8 20C-8 31.046 0.954 40 12 40C23.046 40 32 31.046 32 20ZM12 35C4.268 35 -3 27.732 -3 20C-3 12.268 4.268 5 12 5C19.732 5 27 12.268 27 20C27 27.732 19.732 35 12 35Z"
-          fill="#2563eb"
-        />
-        {/* Gear teeth */}
-        <path
-          d="M12 5V0H17V5H12ZM12 40V35H17V40H12ZM2 10H-3V15H2V10ZM27 10H32V15H27V10ZM5.5 5.5L2.5 2.5L5.5 5.5ZM21.5 21.5L24.5 24.5L21.5 21.5ZM5.5 21.5L2.5 24.5L5.5 21.5ZM21.5 5.5L24.5 2.5L21.5 5.5Z"
-          fill="#2563eb"
-        />
-        {/* Open right side of gear - curved cutout */}
-        <path
-          d="M27 15C27 12.5 29.5 10 32 10"
-          fill="none"
+      {/* Main Blue Circle Border */}
+      <circle
+        cx="50"
+        cy="50"
+        r="45"
+        fill="none"
+        stroke="#2563eb"
+        strokeWidth="3"
+      />
+      
+      {/* Top Arc Text - BARSELAPPS */}
+      <text
+        x="50"
+        y="25"
+        textAnchor="middle"
+        fill="#2563eb"
+        fontSize="8"
+        fontWeight="bold"
+        fontFamily="Arial, sans-serif"
+      >
+        BARSELAPPS
+      </text>
+      
+      {/* Bottom Arc Text - BARA BARAYA SELATAN */}
+      <text
+        x="50"
+        y="85"
+        textAnchor="middle"
+        fill="#2563eb"
+        fontSize="6"
+        fontWeight="bold"
+        fontFamily="Arial, sans-serif"
+      >
+        BARA BARAYA SELATAN
+      </text>
+      
+      {/* Cloud Icon in Center */}
+      <g transform="translate(50, 50)">
+        {/* Cloud shape with gradient effect */}
+        <ellipse
+          cx="0"
+          cy="0"
+          rx="15"
+          ry="8"
+          fill="url(#cloudGradient)"
           stroke="#2563eb"
-          strokeWidth="2"
+          strokeWidth="1"
         />
+        <ellipse
+          cx="-8"
+          cy="-3"
+          rx="8"
+          ry="6"
+          fill="url(#cloudGradient)"
+          stroke="#2563eb"
+          strokeWidth="1"
+        />
+        <ellipse
+          cx="8"
+          cy="-3"
+          rx="8"
+          ry="6"
+          fill="url(#cloudGradient)"
+          stroke="#2563eb"
+          strokeWidth="1"
+        />
+        
+        {/* Digital Connections - 5 vertical lines */}
+        <g transform="translate(0, 5)">
+          {/* Line 1 */}
+          <line x1="-12" y1="0" x2="-12" y2="8" stroke="#2563eb" strokeWidth="1.5" />
+          <circle cx="-12" cy="0" r="1.5" fill="none" stroke="#2563eb" strokeWidth="1" />
+          
+          {/* Line 2 */}
+          <line x1="-6" y1="0" x2="-6" y2="12" stroke="#2563eb" strokeWidth="1.5" />
+          <circle cx="-6" cy="0" r="1.5" fill="none" stroke="#2563eb" strokeWidth="1" />
+          
+          {/* Line 3 */}
+          <line x1="0" y1="0" x2="0" y2="10" stroke="#2563eb" strokeWidth="1.5" />
+          <circle cx="0" cy="0" r="1.5" fill="none" stroke="#2563eb" strokeWidth="1" />
+          
+          {/* Line 4 */}
+          <line x1="6" y1="0" x2="6" y2="14" stroke="#2563eb" strokeWidth="1.5" />
+          <circle cx="6" cy="0" r="1.5" fill="none" stroke="#2563eb" strokeWidth="1" />
+          
+          {/* Line 5 */}
+          <line x1="12" y1="0" x2="12" y2="6" stroke="#2563eb" strokeWidth="1.5" />
+          <circle cx="12" cy="0" r="1.5" fill="none" stroke="#2563eb" strokeWidth="1" />
+        </g>
       </g>
       
-      {/* Globe Icon - Centered within gear */}
-      <g transform="translate(28, 30)">
-        <circle
-          cx="15"
-          cy="15"
-          r="12"
-          fill="none"
-          stroke="#2563eb"
-          strokeWidth="2"
-        />
-        {/* Horizontal lines (parallels) */}
-        <path
-          d="M3 15C3 15 6 10 15 10C24 10 27 15 27 15M3 15C3 15 6 20 15 20C24 20 27 15 27 15"
-          stroke="#2563eb"
-          strokeWidth="1.5"
-        />
-        {/* Vertical lines (meridians) */}
-        <path
-          d="M15 3C15 3 10 6 10 15C10 24 15 27 15 27M15 3C15 3 20 6 20 15C20 24 15 27 15 27"
-          stroke="#2563eb"
-          strokeWidth="1.5"
-        />
-      </g>
-      
-      {/* Digital Connections - Extending from globe */}
-      <g transform="translate(55, 35)">
-        {/* Top line with two segments and two circles */}
-        <line x1="0" y1="0" x2="15" y2="0" stroke="#2563eb" strokeWidth="2" />
-        <circle cx="15" cy="0" r="2" fill="#2563eb" />
-        <line x1="18" y1="0" x2="25" y2="0" stroke="#2563eb" strokeWidth="2" />
-        <circle cx="25" cy="0" r="2" fill="#2563eb" />
-        
-        {/* Middle line with one segment and one circle */}
-        <line x1="0" y1="5" x2="20" y2="5" stroke="#2563eb" strokeWidth="2" />
-        <circle cx="20" cy="5" r="2" fill="#2563eb" />
-        
-        {/* Bottom line with two segments and two circles */}
-        <line x1="0" y1="10" x2="10" y2="10" stroke="#2563eb" strokeWidth="2" />
-        <circle cx="10" cy="10" r="2" fill="#2563eb" />
-        <line x1="13" y1="10" x2="30" y2="10" stroke="#2563eb" strokeWidth="2" />
-        <circle cx="30" cy="10" r="2" fill="#2563eb" />
-      </g>
+      {/* Gradient definition for cloud */}
+      <defs>
+        <linearGradient id="cloudGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style={{stopColor:"#60a5fa", stopOpacity:1}} />
+          <stop offset="100%" style={{stopColor:"#2563eb", stopOpacity:1}} />
+        </linearGradient>
+      </defs>
     </svg>
   );
 }
